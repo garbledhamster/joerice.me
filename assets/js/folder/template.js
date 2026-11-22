@@ -1,3 +1,6 @@
+const quoteExcerpt =
+	"Use Hire me to tell me what you need help with and request a quote.";
+
 export function folderTemplate({
 	login,
 	postEditor,
@@ -14,7 +17,7 @@ export function folderTemplate({
 		<div class="folder">
 			<header class="masthead">
 				<a class="wordmark" href="#about" aria-label="Joe Rice home">Joe Rice.</a>
-				<a class="hire phone-hire" href="#hire" data-route="hire">Hire me →</a>
+				<a class="hire phone-hire" href="#hire" data-route="hire" data-kal-excerpt="${quoteExcerpt}">Hire me →</a>
 				<nav class="site-links" aria-label="Joe’s sites">
 					<a href="https://ourstuff.space/">Ourstuff</a>
 					<a href="https://classics.ourstuff.space/">The Classics</a>
@@ -30,9 +33,9 @@ export function folderTemplate({
 					<div class="track"></div>
 				</main>
 				<nav class="rail destinations" aria-label="More from Joe">
-					<a class="hire desktop-hire" href="#hire" data-route="hire">Hire me</a>
+					<a class="hire desktop-hire" href="#hire" data-route="hire" data-kal-excerpt="${quoteExcerpt}">Hire me</a>
 					<a href="#employers" data-route="employers">For employers</a>
-					<a href="#work" data-route="work">Work &amp; Notes</a>
+					<a href="#work" data-route="work" data-kal-excerpt="Open Work &amp; Notes to browse my projects, websites I’ve built, and notes on how I work.">Work &amp; Notes</a>
 					<a href="#personal" data-route="personal">Personal</a>
 				</nav>
 			</div>

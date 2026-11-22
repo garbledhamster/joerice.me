@@ -745,6 +745,22 @@ p {
 	display: inline-flex;
 	align-items: center;
 }
+
+/* Keep the footer controls clear of Kal's lower-right launcher. */
+:where(html:has(> [data-kal-site])) .folder > .guide {
+	padding-inline-end: max(3vw, 128px);
+}
+@media (min-width: 721px) {
+	:where(html:has(> [data-kal-site])) .folder .destinations {
+		padding-block-end: 78px;
+	}
+}
+@media (max-width: 340px) {
+	:where(html:has(> [data-kal-site])) .folder > .guide {
+		padding-inline-end: 66px;
+	}
+}
+
 .route-body .portfolio > h2 {
 	display: none;
 }

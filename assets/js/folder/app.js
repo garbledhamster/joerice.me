@@ -30,6 +30,7 @@ import {
 import { emptyFolderCatalog, loadPublishedFolder } from "./content-store.js";
 import { employers, guide } from "./contents.js";
 import { mountFolderEditor } from "./editor.js";
+import { initFolderGuide } from "./kal-guide.js";
 import { createNote } from "./notes.js";
 import { startingCatalog } from "./starting-catalog.js";
 import { folderTemplate } from "./template.js";
@@ -373,7 +374,12 @@ export function mountWorkingFolder(root, templates) {
 	}
 
 	for (const { id, name } of startingCatalog) {
-		nav.append(element("a", { href: `#${id}` }, name));
+		const link = element("a", { href: `#${id}` }, name);
+		if (id === "build") {
+			link.dataset.kalExcerpt =
+				"Pick a category to see what I can build. Open a note to see what’s included and try an example.";
+		}
+		nav.append(link);
 		picker.append(element("option", { value: id }, name));
 	}
 	root.addEventListener("click", (event) => {
@@ -465,5 +471,6 @@ export function mountWorkingFolder(root, templates) {
 			syncLocation();
 	});
 	syncLocation();
+	initFolderGuide(root, sheet, phone);
 	document.body.classList.add("loaded");
 }
