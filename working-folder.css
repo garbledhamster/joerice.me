@@ -106,10 +106,18 @@ p {
 	background: var(--yellow);
 }
 .wordmark {
+	display: inline-flex;
+	align-items: center;
+	gap: clamp(8px, 1.1vw, 16px);
 	font:
 		clamp(2.6rem, 5vw, 4.2rem) / 0.94 "Bebas Neue",
 		sans-serif;
 	text-decoration: none;
+}
+.wordmark-icon {
+	width: 0.84em;
+	height: 0.84em;
+	flex: none;
 }
 .hire,
 .solid {
