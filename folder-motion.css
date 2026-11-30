@@ -1,0 +1,148 @@
+body.working-folder .route-sheet.folder-motion-window[open] {
+	position: fixed;
+	inset: auto;
+	margin: 0;
+	max-width: none;
+	max-height: none;
+	display: block;
+	overflow: auto;
+	z-index: 4;
+	border: 2px solid #405b4b;
+	border-radius: 9px;
+	background: var(--board);
+	box-shadow: 0 10px 28px #19231c35;
+}
+.folder-motion-window .sheet-heading {
+	position: sticky;
+	min-height: 58px;
+	grid-template-columns: 44px minmax(0, 1fr) 44px;
+}
+.folder-motion-window .sheet-heading::before {
+	content: "";
+	grid-column: 1;
+}
+.folder-motion-window .route-body {
+	display: grid;
+}
+.folder-motion-window #folder-sheet-title {
+	font-size: 1.35rem;
+	line-height: 1.1;
+}
+.folder-motion-window {
+	border-color: #405b4b;
+}
+.folder-motion-window .sheet-heading {
+	background: #214936;
+	color: #fffdf7;
+	border-bottom: 5px solid #e6b928;
+}
+.folder-motion-window .sheet-close {
+	color: white;
+	border: 1px solid #a9c2b0;
+	border-radius: 5px;
+}
+.folder-motion-window #folder-sheet-title {
+	text-align: center;
+}
+
+body.working-folder .route-sheet.folder-motion-window[data-route="guide"] {
+	border-color: #203e50;
+}
+.folder-motion-window[data-route="guide"] .sheet-heading {
+	background: #203e50;
+	color: white;
+	border-bottom: 5px solid #c3dce7;
+}
+.folder-motion-window[data-route="guide"] .sheet-close {
+	color: white;
+	border: 1px solid #92aab7;
+	border-radius: 5px;
+}
+/* Separate, input-transparent fronts share the track and retain their identities. */
+.folder-motion-folder-cover {
+	grid-area: 1 / 1;
+	z-index: 3;
+	pointer-events: none;
+	transform-origin: left center;
+	backface-visibility: hidden;
+	transform: perspective(1200px) rotateY(90deg);
+	border: 1px solid #b9a477;
+	border-radius: 2px 7px 7px 2px;
+	background: linear-gradient(90deg, #c4ae7d, #e5d4a7 9%, #ebdbae);
+	box-shadow:
+		inset 5px 0 8px #8a70412b,
+		4px 0 8px #4f402a24;
+}
+
+.folder-motion-folder-cover--departing {
+	z-index: 4;
+}
+.folder-motion-folder-cover--target {
+	z-index: 3;
+	visibility: hidden;
+	transform: perspective(1200px) rotateY(0deg);
+}
+
+/* Let the projected free edge extend above and below the board, but not past the spine. */
+.whiteboard.folder-motion-depth-turn,
+.folder-motion-depth-turn .track {
+	overflow: visible;
+}
+.folder-motion-depth-layer {
+	grid-area: 1 / 1;
+	position: relative;
+	z-index: 3;
+	pointer-events: none;
+}
+.folder-motion-depth-turn .folder-motion-depth-layer {
+	clip-path: inset(-100vh -100vw -100vh 0);
+}
+.folder-motion-depth-layer .folder-motion-folder-cover {
+	position: absolute;
+	inset: 0;
+}
+
+.folder-motion-cover-label {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	margin: 28px;
+	color: #51452f;
+	font:
+		700 1.15rem / 1.2 system-ui,
+		sans-serif;
+}
+.folder-motion-cover-label .tab-orb {
+	width: 30px;
+	height: 30px;
+}
+.folder-motion-cover-label svg {
+	width: 100%;
+	height: 100%;
+}
+
+/* Playback has its own space in the masthead on every screen size. */
+.masthead {
+	gap: 12px;
+}
+.folder-motion-playback {
+	flex: 0 0 44px;
+	width: 44px;
+	height: 44px;
+	margin-left: auto;
+	display: grid;
+	place-items: center;
+	border: 1px solid #405b4b;
+	border-radius: 6px;
+	background: #fffdf7;
+	color: #214936;
+}
+.folder-motion-playback svg {
+	width: 20px;
+	height: 20px;
+	fill: currentColor;
+}
+.folder-motion-playback:focus-visible {
+	outline: 3px solid #005c90;
+	outline-offset: 2px;
+}

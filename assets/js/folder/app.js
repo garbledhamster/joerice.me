@@ -24,6 +24,7 @@ import {
 } from "../services/catalog.js";
 import { employers, guide } from "./contents.js";
 import { mountPortfolioTour } from "./kal-tour.js";
+import { mountFolderMotion } from "./motion.js";
 import { createNote } from "./notes.js";
 import { startingCatalog } from "./starting-catalog.js";
 import { folderTemplate, setupTabs } from "./template.js";
@@ -81,12 +82,14 @@ export function mountWorkingFolder(root) {
 	const board = root.querySelector(".whiteboard");
 	const track = root.querySelector(".track");
 	const sheet = root.querySelector(".route-sheet");
+	const motion = mountFolderMotion(root, sheet, () => closeSheet(true));
 	const heading = sheet.querySelector("#folder-sheet-title");
 	const close = sheet.querySelector("[data-close]");
 	const layers = new Map();
 	const sheetPanels = Array.from(sheet.querySelectorAll("[data-sheet]"));
 	const categoryIds = new Set(startingCatalog.map((category) => category.id));
 	let activeCategory = "about";
+	let displayedCategory;
 	let activeRoute;
 	let opener;
 	let closingSheet = false;
@@ -184,53 +187,34 @@ export function mountWorkingFolder(root) {
 		activeCategory = id;
 		picker.value = id;
 		const currentLink = nav.querySelector(`[href="#${id}"]`);
-		const previousLink = nav.querySelector('a[aria-current="location"]');
 		tabs.select(nav, currentLink);
-		if (previousLink && previousLink !== currentLink) {
-			for (const [link, distance, angle] of [
-				[previousLink, 6, 28],
-				[currentLink, -7, -32],
-			]) {
-				const tab = tabs.visibleControl(link.closest(".folder-tab"));
-				for (const animation of tab.getAnimations()) animation.cancel();
-				tab.animate(
-					[
-						{ transform: "none" },
-						{
-							transform: `translateY(${distance}px) perspective(240px) rotateY(${angle}deg)`,
-							offset: 0.44,
-						},
-						{ transform: "none" },
-					],
-					{ duration: 310, easing: "ease-in-out" },
-				);
-			}
-			for (const panel of panels)
-				for (const animation of panel.getAnimations()) animation.cancel();
-			panels[index].animate(
-				[
-					{ opacity: 0.55, transform: "translateY(9px)" },
-					{ opacity: 1, transform: "translateY(0)" },
-				],
-				{ duration: 230, easing: "ease-out" },
+		const showPanel = () => {
+			const departing = panels.find(
+				(panel) =>
+					panel.dataset.category !== id &&
+					panel.contains(document.activeElement),
 			);
+			if (departing)
+				(phone.matches
+					? picker
+					: tabs.visibleControl(currentLink.closest(".folder-tab"))
+				).focus({ preventScroll: true });
+			panels.forEach((panel, position) => {
+				panel.inert = position !== index;
+			});
+			displayedCategory = id;
+		};
+		if (motion && displayedCategory && displayedCategory !== id) {
+			motion.openFolder(displayedCategory, id, showPanel);
+		} else if (!motion?.folderIsHeadingTo(id)) {
+			motion?.cancelFolder();
+			showPanel();
 		}
-		const departing = panels.find(
-			(panel) =>
-				panel.dataset.category !== id && panel.contains(document.activeElement),
-		);
-		if (departing)
-			(phone.matches
-				? picker
-				: tabs.visibleControl(currentLink.closest(".folder-tab"))
-			).focus({ preventScroll: true });
-		panels.forEach((panel, position) => {
-			panel.inert = position !== index;
-		});
 	}
 
 	function openRoute(id, anchor) {
 		if (id === activeRoute && sheet.open && !anchor) return;
+		motion?.beforeRoute(id);
 		const legacyModal = getCurrentModal();
 		if (legacyModal) closeModal(legacyModal);
 		activeRoute = id;
@@ -240,14 +224,16 @@ export function mountWorkingFolder(root) {
 			tabs.select(rail, rail.querySelector(`[data-route="${id}"]`));
 		sheet.dataset.route = id;
 		if (!sheet.open) {
-			sheet.showModal();
-			sheet.animate(
-				[
-					{ transform: "translateY(24px) scale(0.98)", opacity: 0.6 },
-					{ transform: "none", opacity: 1 },
-				],
-				{ duration: 260, easing: "cubic-bezier(0.18, 0.75, 0.28, 1)" },
-			);
+			if (!motion?.open(id)) {
+				sheet.showModal();
+				sheet.animate(
+					[
+						{ transform: "translateY(24px) scale(0.98)", opacity: 0.6 },
+						{ transform: "none", opacity: 1 },
+					],
+					{ duration: 260, easing: "cubic-bezier(0.18, 0.75, 0.28, 1)" },
+				);
+			}
 		}
 		if (id === "products" && !productsStarted) {
 			productsStarted = true;
@@ -265,6 +251,8 @@ export function mountWorkingFolder(root) {
 	}
 
 	function syncLocation() {
+		queueMicrotask(() => motion?.endSync());
+		motion?.cancel();
 		const hash = location.hash.slice(1);
 		const raw = hash.replace(/^\//, "");
 		const legacy = legacyAddresses[raw];
@@ -278,6 +266,7 @@ export function mountWorkingFolder(root) {
 			);
 		}
 		if (Object.hasOwn(titles, id)) {
+			motion?.finishFolder();
 			if (categoryIds.has(history.state?.folderCategory))
 				selectCategory(history.state.folderCategory);
 			opener = routeOpeners.get(history.state?.folderOpener) || opener;
@@ -341,6 +330,7 @@ export function mountWorkingFolder(root) {
 		id,
 		replace = Boolean(activeRoute) && !categoryIds.has(id),
 	) {
+		motion?.cancel();
 		if (location.hash === `#${id}`) {
 			syncLocation();
 			return;
@@ -376,7 +366,27 @@ export function mountWorkingFolder(root) {
 		syncLocation();
 	}
 
-	function closeSheet() {
+	function navigateFromTab(id, control) {
+		if (motion && activeRoute && motion.handles(activeRoute) && sheet.open) {
+			const destination = control?.closest(".folder-tab");
+			const visible = destination ? tabs.visibleControl(destination) : control;
+			// Capture the destination before a compact tab closes its disclosure.
+			const targetRect = visible?.getBoundingClientRect();
+			motion.refold(activeRoute, () => {
+				if (sheet.contains(document.activeElement))
+					visible?.focus({ preventScroll: true });
+				sheet.close();
+				motion.cancel();
+				motion.setSource(id, targetRect);
+				navigate(id);
+			});
+			return;
+		}
+		navigate(id);
+	}
+
+	function closeSheet(keepClipped = false) {
+		if (keepClipped !== true) motion?.cancel();
 		if (closingSheet || !sheet.open) return;
 		closingSheet = true;
 		if (history.state?.folderRouteFromBoard) history.back();
@@ -444,7 +454,9 @@ export function mountWorkingFolder(root) {
 		) {
 			root.querySelector("#restartQuote").click();
 		}
-		navigate(id);
+		if (link.closest(".categories, .destinations, .guide"))
+			navigateFromTab(id, link);
+		else navigate(id);
 		if (link.classList.contains("about-card")) {
 			const destination = panels.find((panel) => panel.dataset.category === id);
 			if (destination) {
@@ -453,8 +465,67 @@ export function mountWorkingFolder(root) {
 			}
 		}
 	});
-	picker.addEventListener("change", () => navigate(picker.value));
-	close.addEventListener("click", closeSheet);
+	picker.addEventListener("change", () => {
+		const id = picker.value;
+		if (activeRoute && motion?.handles(activeRoute))
+			picker.value = activeCategory;
+		navigateFromTab(id, picker);
+	});
+	function requestCloseSheet() {
+		if (closingSheet || !sheet.open) return;
+		if (!motion.refold(activeRoute, () => closeSheet(true))) closeSheet();
+	}
+	close.addEventListener("click", requestCloseSheet);
+	// A nonmodal paper has no backdrop: only a complete primary pointer click
+	// on blank space outside it should dismiss it. Controls keep their own action.
+	const interactiveOutside =
+		'a, button, input, select, textarea, label, form, dialog, summary, details, iframe, object, embed, audio, video, [contenteditable]:not([contenteditable="false"]), [tabindex], [role], [popover], [onclick], [draggable="true"], .tab-rail, .guide, .destinations, .kal-helper';
+	let outsidePointer;
+	function isBlankOutside(event) {
+		const target = document.elementFromPoint(event.clientX, event.clientY);
+		const rect = sheet.getBoundingClientRect();
+		return (
+			target &&
+			!target.closest(interactiveOutside) &&
+			!target.shadowRoot &&
+			!getCurrentModal() &&
+			(event.clientX < rect.left ||
+				event.clientX >= rect.right ||
+				event.clientY < rect.top ||
+				event.clientY >= rect.bottom) &&
+			!document.querySelector("dialog[open]:not(.route-sheet), :popover-open")
+		);
+	}
+	document.addEventListener("pointerdown", (event) => {
+		outsidePointer =
+			sheet.open &&
+			sheet.classList.contains("folder-motion-window") &&
+			event.isPrimary &&
+			event.button === 0 &&
+			isBlankOutside(event)
+				? { id: event.pointerId, route: activeRoute, endedOutside: false }
+				: undefined;
+	});
+	document.addEventListener("pointerup", (event) => {
+		if (outsidePointer?.id === event.pointerId)
+			outsidePointer.endedOutside = isBlankOutside(event);
+	});
+	document.addEventListener("pointercancel", () => {
+		outsidePointer = undefined;
+	});
+	document.addEventListener("click", (event) => {
+		const started = outsidePointer;
+		outsidePointer = undefined;
+		if (
+			started?.endedOutside &&
+			event.detail > 0 &&
+			event.button === 0 &&
+			started.route === activeRoute &&
+			sheet.open &&
+			isBlankOutside(event)
+		)
+			requestCloseSheet();
+	});
 	let startedOnBackdrop = false;
 	sheet.addEventListener("pointerdown", (event) => {
 		startedOnBackdrop = isBackdrop(event);
@@ -473,6 +544,9 @@ export function mountWorkingFolder(root) {
 			event.stopPropagation();
 			closeModal(modal);
 			heading.focus({ preventScroll: true });
+		} else if (event.key === "Escape" && motion.handles(activeRoute)) {
+			event.preventDefault();
+			requestCloseSheet();
 		}
 	});
 	sheet.addEventListener("cancel", (event) => {
