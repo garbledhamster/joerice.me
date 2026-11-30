@@ -62,39 +62,14 @@ async function checkMotion(page, index, viewport) {
 	await page.goto(index);
 	const book = page.locator("#note-book");
 	await book.waitFor({ state: "attached" });
-	const board = folderTab(page, "build");
-	const tabMotion = await board.evaluate((link) => {
-		const old = document.querySelector(
-			'.categories a[aria-current="location"]',
-		);
-		const compact = link.closest(".tab-rail").hasAttribute("data-compact");
-		link.click();
-		return [old, link].map((item) => {
-			const tab = compact
-				? item.parentElement.querySelector(".tab-toggle")
-				: item;
-			return tab
-				.getAnimations()
-				.flatMap((animation) =>
-					animation.effect.getKeyframes().map((frame) => frame.transform),
-				);
-		});
-	});
-	assert(tabMotion[0].some((frame) => frame?.includes("translateY(6px)")));
-	assert(tabMotion[1].some((frame) => frame?.includes("translateY(-7px)")));
+	await folderTab(page, "build").evaluate((link) => link.click());
+	const cover = page.locator(".folder-motion-folder-cover--departing");
+	await cover.waitFor();
+	assert.equal(await cover.getAttribute("data-motion-phase"), "folder-close");
+	await page.mouse.click(5, 5);
 	await page.emulateMedia({ reducedMotion: "reduce" });
-	const tabFramesWithReduce = await folderTab(page, "security").evaluate(
-		(link) => {
-			link.click();
-			const tab = link.closest(".tab-rail").hasAttribute("data-compact")
-				? link.parentElement.querySelector(".tab-toggle")
-				: link;
-			return tab.getAnimations()[0].effect.getKeyframes();
-		},
-	);
-	assert(
-		tabFramesWithReduce.some((frame) => frame.transform?.includes("rotateY")),
-	);
+	await folderTab(page, "security").evaluate((link) => link.click());
+	assert.equal(await page.locator(".folder-motion-folder-cover").count(), 0);
 	await openFolderTab(page, "build");
 	const panel = page.locator('[data-category="build"]');
 	const measure = () =>
@@ -645,6 +620,13 @@ async function smoke(browser, fixture, viewport) {
 		if (mobile) await page.touchscreen.tap(2, 2);
 		else {
 			const titleBounds = await sheetTitle.boundingBox();
+			await page.mouse.click(2, 2, { button: "right" });
+			assert(await exit.isVisible(), "Secondary clicks keep the panel open");
+			await page.mouse.move(2, 2);
+			await page.mouse.down();
+			await page.mouse.move(titleBounds.x + 5, titleBounds.y + 5);
+			await page.mouse.up();
+			assert(await exit.isVisible(), "Dragging into the panel keeps it open");
 			await page.mouse.move(titleBounds.x + 5, titleBounds.y + 5);
 			await page.mouse.down();
 			await page.mouse.move(2, 2);
