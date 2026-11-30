@@ -1214,6 +1214,15 @@ async function exerciseServiceNotes(page, index, mobile, snap) {
 		);
 		assert(gap >= 8 && gap <= 10, `${title} has a ${gap}px title-to-copy gap`);
 		await details.scrollIntoViewIfNeeded();
+		const overflow = await front
+			.locator(".note-copy")
+			.evaluate(async (copy) => {
+				await document.fonts.ready;
+				await new Promise(requestAnimationFrame);
+				await new Promise(requestAnimationFrame);
+				return copy.scrollHeight - copy.clientHeight;
+			});
+		assert(overflow <= 1, `${title} front copy overflows by ${overflow}px`);
 		if (title === "Auto-agents, UNITE!") await snap("service-front");
 		if (mobile) {
 			if (category === "ai") await heading.tap();

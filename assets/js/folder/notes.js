@@ -285,10 +285,12 @@ export function createNote(note, layers, onInquire) {
 		};
 		const fit = () => {
 			if (!title.isConnected || !card.contains(title)) return;
+			const copy = title.parentElement;
 			if (
 				layer === 0 &&
-				countLines() >= 3 &&
-				!card.classList.contains("note-wide")
+				!card.classList.contains("note-wide") &&
+				(countLines() >= 3 ||
+					(isService && copy.scrollHeight > copy.clientHeight + 1))
 			) {
 				card.classList.add("note-wide");
 				requestAnimationFrame(fit);
