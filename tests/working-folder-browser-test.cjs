@@ -57,6 +57,23 @@ async function settlePaper(note) {
 	await note.locator(".turning-out").waitFor({ state: "detached" });
 }
 
+async function assertSecondaryFaceGap(note, layer) {
+	const heading = note.locator(`.face[data-layer="${layer}"] h2`);
+	const gap = await heading.evaluate(async (el) => {
+		await document.fonts.ready;
+		const content = el.nextElementSibling;
+		if (!content?.matches("ul, p")) return null;
+		return (
+			content.getBoundingClientRect().top - el.getBoundingClientRect().bottom
+		);
+	});
+	const title = await note.getAttribute("aria-label");
+	assert(
+		gap >= 8 && gap <= 10,
+		`${title} layer ${layer} heading-to-content gap is ${gap}px`,
+	);
+}
+
 async function checkMotion(page, index, viewport) {
 	await page.emulateMedia({ reducedMotion: "no-preference" });
 	await page.goto(index);
@@ -1007,9 +1024,11 @@ async function exerciseEvidence(page, index) {
 			await note.locator("button.action").evaluate((button) => button.click());
 			await settlePaper(note);
 			assert((await note.locator(".face li").count()) > 0);
+			await assertSecondaryFaceGap(note, 1);
 			await note.locator("button.action").evaluate((button) => button.click());
 			await settlePaper(note);
 			assert((await note.locator(".face h2").textContent()).trim());
+			await assertSecondaryFaceGap(note, 2);
 			const target = (await note.locator("a.action").count())
 				? await note.locator("a.action").getAttribute("href")
 				: "";
@@ -1031,6 +1050,7 @@ async function exerciseEvidence(page, index) {
 			}
 			await note.locator("button.back").evaluate((button) => button.click());
 			await settlePaper(note);
+			assert.equal(await note.getAttribute("data-layer"), "1");
 			await note.locator("button.back").evaluate((button) => button.click());
 			await settlePaper(note);
 			assert.equal(await note.getAttribute("data-layer"), "0");
@@ -1245,15 +1265,12 @@ async function exerciseServiceNotes(page, index, mobile, snap) {
 				.getByRole("heading", { name: "What’s included" })
 				.evaluate((el) => document.activeElement === el),
 		);
-		const { gap: detailGap, readableBullets } = await note
+		await assertSecondaryFaceGap(note, 1);
+		const readableBullets = await note
 			.locator('.face[data-layer="1"] .note-copy')
 			.evaluate(async (copy) => {
 				await document.fonts.ready;
-				const heading = copy.querySelector("h2");
 				const list = copy.querySelector("ul");
-				const gap =
-					list.getBoundingClientRect().top -
-					heading.getBoundingClientRect().bottom;
 				const top = copy.getBoundingClientRect().top + copy.clientTop;
 				const bottom = top + copy.clientHeight;
 				const initialScroll = copy.scrollTop;
@@ -1267,12 +1284,8 @@ async function exerciseServiceNotes(page, index, mobile, snap) {
 					);
 				});
 				copy.scrollTop = initialScroll;
-				return { gap, readableBullets };
+				return readableBullets;
 			});
-		assert(
-			detailGap >= 16,
-			`${title} detail heading-to-list gap is ${detailGap}px`,
-		);
 		assert.deepEqual(
 			readableBullets,
 			[true, true, true],
