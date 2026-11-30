@@ -6,8 +6,8 @@ import {
 	readNoteForEdit,
 	saveFolderCopy,
 	saveFolderNote,
-} from "./content-store.js";
-import { startingCatalog } from "./starting-catalog.js";
+} from "./content-store.js?v=services1";
+import { startingCatalog } from "./starting-catalog.js?v=services1";
 
 const copyPages = new Map([
 	["guide", "How to build an idea"],

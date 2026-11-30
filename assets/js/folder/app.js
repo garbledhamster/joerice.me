@@ -5,7 +5,11 @@ import {
 } from "../components/modal.js";
 import { getSocialLinksTemplate } from "../components/profile.js";
 import { createElement } from "../core/dom.js";
-import { getContactTemplate, initContact } from "../pages/contact.js";
+import {
+	getContactTemplate,
+	initContact,
+	prepareQuoteInquiry,
+} from "../pages/contact.js?v=services1";
 import { getGalleryTemplate, initGallery } from "../pages/gallery.js";
 import { getLinksTemplate } from "../pages/links.js";
 import {
@@ -25,8 +29,8 @@ import {
 import { employers, guide } from "./contents.js";
 import { mountPortfolioTour } from "./kal-tour.js?v=kalvoice2";
 import { mountFolderMotion } from "./motion.js";
-import { createNote } from "./notes.js";
-import { startingCatalog } from "./starting-catalog.js";
+import { createNote } from "./notes.js?v=services1";
+import { startingCatalog } from "./starting-catalog.js?v=services1";
 import { folderTemplate, setupTabs } from "./template.js";
 
 const titles = {
@@ -37,6 +41,13 @@ const titles = {
 	guide: "How to build an idea",
 	products: "Books and tools",
 };
+const quoteServices = new Map(
+	startingCatalog.flatMap(({ notes }) =>
+		notes
+			.filter(({ front }) => front)
+			.map(({ id, title }) => [`hire/${id}`, title]),
+	),
+);
 const retiredRoutes = new Set(["loginModal", "edit-services", "edit-content"]);
 const legacyAddresses = {
 	contact: { id: "hire" },
@@ -177,8 +188,7 @@ export function mountWorkingFolder(root) {
 			(entry) => entry.id === note.serviceId && entry.available,
 		);
 		if (service) selectService(service.id, true);
-		opener = control;
-		navigate("hire");
+		navigate("hire", undefined, control);
 	}
 
 	function selectCategory(id) {
@@ -212,8 +222,9 @@ export function mountWorkingFolder(root) {
 		}
 	}
 
-	function openRoute(id, anchor) {
-		if (id === activeRoute && sheet.open && !anchor) return;
+	function openRoute(id, anchor, quoteService) {
+		const inquiryChanged = id === "hire" && prepareQuoteInquiry(quoteService);
+		if (id === activeRoute && sheet.open && !anchor && !inquiryChanged) return;
 		motion?.beforeRoute(id);
 		const legacyModal = getCurrentModal();
 		if (legacyModal) closeModal(legacyModal);
@@ -257,7 +268,8 @@ export function mountWorkingFolder(root) {
 		const raw = hash.replace(/^\//, "");
 		const legacy = legacyAddresses[raw];
 		const postKey = raw.startsWith("work/") ? raw.slice(5) : "";
-		const id = postKey ? "work" : legacy?.id || raw;
+		const quoteService = quoteServices.get(raw);
+		const id = postKey ? "work" : quoteService ? "hire" : legacy?.id || raw;
 		if (legacy || hash !== raw) {
 			history.replaceState(
 				{ ...history.state, folderAnchor: legacy?.anchor },
@@ -270,7 +282,7 @@ export function mountWorkingFolder(root) {
 			if (categoryIds.has(history.state?.folderCategory))
 				selectCategory(history.state.folderCategory);
 			opener = routeOpeners.get(history.state?.folderOpener) || opener;
-			openRoute(id, history.state?.folderAnchor);
+			openRoute(id, history.state?.folderAnchor, quoteService);
 			selectLinkedPortfolioPost(postKey);
 			if (id !== "work") workResultsReturn = undefined;
 			if (!postKey && id === "work" && workResultsReturn) {
@@ -329,9 +341,11 @@ export function mountWorkingFolder(root) {
 	function navigate(
 		id,
 		replace = Boolean(activeRoute) && !categoryIds.has(id),
+		quoteControl,
 	) {
 		motion?.cancel();
-		if (location.hash === `#${id}`) {
+		const sameHash = location.hash === `#${id}`;
+		if (sameHash && !quoteControl) {
 			syncLocation();
 			return;
 		}
@@ -350,9 +364,9 @@ export function mountWorkingFolder(root) {
 			? Boolean(history.state?.folderRouteFromBoard)
 			: !activeRoute;
 		let source = history.state?.folderOpener;
-		if (!category && !replace && opener) {
+		if (!category && (quoteControl || (!replace && opener))) {
 			source = ++openerKey;
-			routeOpeners.set(source, opener);
+			routeOpeners.set(source, quoteControl || opener);
 		}
 		const state = category
 			? null
@@ -361,12 +375,13 @@ export function mountWorkingFolder(root) {
 					folderCategory: activeCategory,
 					folderOpener: source,
 				};
-		if (replace) history.replaceState(state, "", `#${id}`);
+		if (replace || sameHash) history.replaceState(state, "", `#${id}`);
 		else history.pushState(state, "", `#${id}`);
 		syncLocation();
 	}
 
 	function navigateFromTab(id, control) {
+		const quoteControl = id === "hire" ? control : undefined;
 		if (motion && activeRoute && motion.handles(activeRoute) && sheet.open) {
 			const destination = control?.closest(".folder-tab");
 			const visible = destination ? tabs.visibleControl(destination) : control;
@@ -378,11 +393,11 @@ export function mountWorkingFolder(root) {
 				sheet.close();
 				motion.cancel();
 				motion.setSource(id, targetRect);
-				navigate(id);
+				navigate(id, undefined, quoteControl);
 			});
 			return;
 		}
-		navigate(id);
+		navigate(id, undefined, quoteControl);
 	}
 
 	function closeSheet(keepClipped = false) {
@@ -436,7 +451,10 @@ export function mountWorkingFolder(root) {
 		}
 		if (link.hasAttribute("data-return-to-results") && !workResultsReturn)
 			workResultsReturn = { control: root.querySelector("#q"), scrollTop: 0 };
-		const id = legacyAddresses[fragment]?.id ?? fragment;
+		const serviceQuote = quoteServices.has(fragment);
+		const id = serviceQuote
+			? "hire"
+			: (legacyAddresses[fragment]?.id ?? fragment);
 		if (id === "whiteboard") {
 			event.preventDefault();
 			board.focus();
@@ -456,7 +474,12 @@ export function mountWorkingFolder(root) {
 		}
 		if (link.closest(".categories, .destinations, .guide"))
 			navigateFromTab(id, link);
-		else navigate(id);
+		else
+			navigate(
+				serviceQuote ? fragment : id,
+				undefined,
+				id === "hire" ? link : undefined,
+			);
 		if (link.classList.contains("about-card")) {
 			const destination = panels.find((panel) => panel.dataset.category === id);
 			if (destination) {

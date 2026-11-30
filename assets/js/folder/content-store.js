@@ -1,5 +1,5 @@
 import { ensureAdmin, getFirestore } from "../services/auth.js";
-import { startingCatalog } from "./starting-catalog.js";
+import { startingCatalog } from "./starting-catalog.js?v=services1";
 
 const NOTE = "working-folder-note";
 const NOTE_EDIT = "working-folder-note-edit";
@@ -8,7 +8,9 @@ export const FOLDER_LAYOUT_KIND = "working-folder-layout";
 const copyPages = new Set(["guide", "employers"]);
 const categoryIds = new Set(startingCatalog.map(({ id }) => id));
 const starterNotes = startingCatalog.flatMap(({ id, notes }) =>
-	notes.map((note, order) => ({ ...note, category: id, order, hidden: false })),
+	notes.flatMap((note, order) =>
+		"front" in note ? [] : [{ ...note, category: id, order, hidden: false }],
+	),
 );
 const starterById = new Map(starterNotes.map((note) => [note.id, note]));
 

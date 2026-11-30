@@ -82,6 +82,38 @@ export const startingCatalog = [
 				},
 			},
 			{
+				id: "website-review",
+				title: "Website Review",
+				front:
+					"I’ll figure out what’s getting in the way on your website and tell you what I’d fix first.",
+				included: [
+					"Find issues on your site.",
+					"Explain what they affect and what I’d fix first.",
+					"Give you recommendations you can use on their own.",
+				],
+			},
+			{
+				id: "website-fixes",
+				title: "Website Fixes",
+				front: "I’ll make the fixes we agree on and check that they work.",
+				included: [
+					"Agree on what to change.",
+					"Make those fixes.",
+					"Check the pages and steps the fixes affect.",
+				],
+			},
+			{
+				id: "website-maintenance",
+				title: "Website Maintenance",
+				front:
+					"I’ll help you keep your existing website up to date and working.",
+				included: [
+					"Agree on what needs ongoing care.",
+					"Keep those parts of your site up to date.",
+					"Check the site after changes.",
+				],
+			},
+			{
 				id: "app",
 				serviceId: "web-app",
 				title: "An app for a useful idea",
@@ -278,6 +310,62 @@ export const startingCatalog = [
 		intro:
 			"I can set up an AI workflow on your computer and teach you how to give it work, provide the context it needs, and review what it did.",
 		notes: [
+			{
+				id: "agent-app-setup",
+				title: "Coming to terms with your agents",
+				front:
+					"I’ll help you get an AI agent working in your app, with the skills, plugins, and tools you use.",
+				included: [
+					"Choose a supported app with you.",
+					"Install useful skills and plugins.",
+					"Connect the tools you already use.",
+				],
+			},
+			{
+				id: "harness-setup",
+				title: "Harness Setup",
+				front:
+					"I’ll set up the environment your agent runs in, like Hermes or Codex, and connect the tools it needs.",
+				included: [
+					"Configure the harness your agent runs in.",
+					"Connect your tools and your existing Brain if you want.",
+					"Set up a new vault as separate work.",
+				],
+			},
+			{
+				id: "obsidian-brain",
+				title: "If it “only had a brain”",
+				front:
+					"I’ll build you an Obsidian Brain and help you and your agent fill it with your own notes and context.",
+				included: [
+					"Build a dedicated Obsidian vault in the format I use.",
+					"Add and organize the context you choose.",
+					"Show you how to use it with your agent.",
+				],
+			},
+			{
+				id: "auto-agents",
+				title: "Auto-agents, UNITE!",
+				wide: true,
+				front:
+					"I’ll set up Superpowers and the auto-agent skills I’ve built in your harness, so you can start building a pipeline where agents hand off work without pestering you at every step.",
+				included: [
+					"Set up Superpowers and the auto-agent skills I’ve built.",
+					"Show you how to set up and change handoffs.",
+					"Ongoing fine-tuning stays with you.",
+				],
+			},
+			{
+				id: "vibe-engineers-toolbox",
+				title: "The Vibe Engineer’s Toolbox",
+				front:
+					"I’ll set up the whole stack together and show you how to keep improving it.",
+				included: [
+					"Set up the agent, harness, Obsidian Brain, and handoffs together.",
+					"Give you a guide for your setup.",
+					"Have you make one change live with me.",
+				],
+			},
 			{
 				id: "ai-workflow",
 				serviceId: "ai-coaching",

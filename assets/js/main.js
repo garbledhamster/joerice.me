@@ -12,8 +12,11 @@ import {
 	getSocialLinksTemplate,
 } from "./components/profile.js";
 import { ready } from "./core/dom.js";
-import { mountWorkingFolder } from "./folder/app.js?v=kalvoice2";
-import { getContactTemplate, initContact } from "./pages/contact.js";
+import { mountWorkingFolder } from "./folder/app.js?v=services1";
+import {
+	getContactTemplate,
+	initContact,
+} from "./pages/contact.js?v=services1";
 import { getGalleryTemplate, initGallery } from "./pages/gallery.js";
 import { getHireTemplate, initHire } from "./pages/hire.js";
 import { getLinksTemplate, initLinks } from "./pages/links.js";
