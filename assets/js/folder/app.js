@@ -23,7 +23,7 @@ import {
 	selectService,
 } from "../services/catalog.js";
 import { employers, guide } from "./contents.js";
-import { mountPortfolioTour } from "./kal-tour.js";
+import { mountPortfolioTour } from "./kal-tour.js?v=kalvoice2";
 import { mountFolderMotion } from "./motion.js";
 import { createNote } from "./notes.js";
 import { startingCatalog } from "./starting-catalog.js";

@@ -1,30 +1,51 @@
-import { kalNarrationTracks } from "./kal-narration-tracks.js";
+﻿import { kalNarrationTracks } from "./kal-narration-tracks.js";
 
-// Match Builder's prerecorded narration and opt-in playback.
+const muteKey = "portfolio-kal-muted";
+const tipKey = "portfolio-kal-mute-tip-seen";
+
 export function createPortfolioVoice(onVoicing) {
 	const AudioContext = window.AudioContext || window.webkitAudioContext;
 	const button = document.createElement("button");
 	button.type = "button";
 	button.className = "kal-guide-icon kal-guide-voice";
-
 	const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-	icon.setAttribute("viewBox", "0 0 24 24");
-	icon.setAttribute("aria-hidden", "true");
-	icon.setAttribute("fill", "none");
-	icon.setAttribute("stroke", "currentColor");
-	icon.setAttribute("stroke-width", "2");
-	icon.setAttribute("stroke-linejoin", "round");
+	for (const [name, value] of Object.entries({
+		viewBox: "0 0 24 24",
+		"aria-hidden": "true",
+		fill: "none",
+		stroke: "currentColor",
+		"stroke-width": "2",
+		"stroke-linecap": "round",
+		"stroke-linejoin": "round",
+	}))
+		icon.setAttribute(name, value);
 	const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
 	icon.append(path);
 	button.append(icon);
 
-	let track;
-	let context;
-	let buffer;
-	let playback;
+	const read = (key) => {
+		try {
+			return localStorage.getItem(key);
+		} catch {
+			return null;
+		}
+	};
+	const save = (key, value) => {
+		try {
+			localStorage.setItem(key, value);
+		} catch {
+			/* Storage is optional. */
+		}
+	};
+	let muted = read(muteKey) === "true";
+	let tipSeen = read(tipKey) === "true";
+	const tip = document.createElement("span");
+	tip.className = "kal-voice-tip";
+	tip.textContent = "Psst… you can mute me anytime.";
+	tip.hidden = true;
+	let track, context, buffer, playback, pending, tipTimer;
 	let offset = 0;
-	let autoplay = false;
-	let pending;
+	let failed = false;
 
 	function speechFrame() {
 		if (!playback) return;
@@ -42,40 +63,63 @@ export function createPortfolioVoice(onVoicing) {
 		const level = count ? Math.sqrt(energy / count) : 0;
 		return { time, mouth: level < 0.015 ? 0 : level < 0.065 ? 1 : 2 };
 	}
-
+	function hideTip() {
+		clearTimeout(tipTimer);
+		tip.hidden = true;
+	}
+	function showTip() {
+		if (tipSeen || muted || !button.isConnected || !tip.hidden) return;
+		tip.hidden = false;
+		tipTimer = setTimeout(() => {
+			tipSeen = true;
+			save(tipKey, "true");
+			hideTip();
+		}, 8000);
+	}
 	function sync() {
-		const active = Boolean(pending || playback);
-		const label = active
-			? "Pause Kal’s voice"
-			: offset
-				? "Resume Kal’s voice"
-				: "Play Kal’s voice";
+		const label = muted
+			? "Unmute Kal’s voice"
+			: failed
+				? "Retry Kal’s voice"
+				: "Mute Kal’s voice";
 		button.setAttribute("aria-label", label);
-		button.title = AudioContext
-			? label
-			: "Voice playback is unavailable in this browser";
+		button.setAttribute("aria-pressed", String(muted));
+		button.title = !AudioContext
+			? "Voice playback is unavailable in this browser"
+			: failed
+				? "Kal’s voice could not play. Try again."
+				: label;
 		button.disabled = !AudioContext || !track;
-		path.setAttribute("d", active ? "M8 5v14M16 5v14" : "M6 4l14 8-14 8z");
+		path.setAttribute(
+			"d",
+			muted || failed
+				? "M11 5 6 9H3v6h3l5 4V5z M16 9l5 6 M21 9l-5 6"
+				: "M11 5 6 9H3v6h3l5 4V5z M15 9a4 4 0 0 1 0 6 M18 6a8 8 0 0 1 0 12",
+		);
 		onVoicing(Boolean(playback), speechFrame);
 	}
-
 	function cancel() {
 		pending?.abort();
 		pending = undefined;
 		const previous = playback;
 		playback = undefined;
-		previous?.source.stop();
+		if (previous) {
+			previous.source.onended = null;
+			previous.source.stop();
+			previous.source.disconnect();
+		}
 	}
-
 	async function play() {
-		if (!AudioContext || !track) return;
+		if (!AudioContext || !track || muted) return;
 		const request = new AbortController();
 		pending = request;
+		failed = false;
 		sync();
 		try {
 			context ??= new AudioContext();
 			if (context.state !== "running") await context.resume();
 			if (pending !== request) return;
+			if (context.state !== "running") throw new Error("Audio blocked");
 			let audio = buffer;
 			if (!audio) {
 				const response = await fetch(
@@ -85,7 +129,6 @@ export function createPortfolioVoice(onVoicing) {
 				if (!response.ok) throw new Error("Narration clip unavailable");
 				audio = await context.decodeAudioData(await response.arrayBuffer());
 			}
-			// A close, pause, or new caption can supersede an in-flight decode.
 			if (pending !== request) return;
 			buffer = audio;
 			const source = context.createBufferSource();
@@ -103,30 +146,32 @@ export function createPortfolioVoice(onVoicing) {
 			playback = { source, startedAt };
 			pending = undefined;
 			sync();
+			showTip();
 		} catch {
 			if (pending !== request) return;
 			pending = undefined;
-			autoplay = false;
+			failed = true;
+			hideTip();
 			sync();
-			button.title = "Kal’s voice could not play. Try again.";
 		}
 	}
-
 	button.addEventListener("click", () => {
-		if (pending || playback) {
+		if (failed && !muted) {
+			void play();
+			return;
+		}
+		muted = !muted;
+		save(muteKey, String(muted));
+		if (muted) {
 			if (playback) {
 				offset += context.currentTime - playback.startedAt;
 				if (offset >= buffer.duration) offset = 0;
 			}
-			autoplay = false;
 			cancel();
+			hideTip();
 			sync();
-		} else {
-			autoplay = true;
-			void play();
-		}
+		} else void play();
 	});
-
 	function show(line = "") {
 		const nextTrack = Object.hasOwn(kalNarrationTracks, line)
 			? kalNarrationTracks[line]
@@ -136,15 +181,15 @@ export function createPortfolioVoice(onVoicing) {
 		track = nextTrack;
 		buffer = undefined;
 		offset = 0;
-		if (autoplay && track) void play();
+		failed = false;
+		if (!muted && track) void play();
 		else sync();
 	}
-
 	function stop() {
-		autoplay = false;
+		hideTip();
 		show();
 	}
 	sync();
 	window.addEventListener("pagehide", stop);
-	return { button, show, stop };
+	return { button, tip, show, stop };
 }
