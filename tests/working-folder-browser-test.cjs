@@ -251,7 +251,9 @@ async function checkMotion(page, index, viewport) {
 	await ghost.waitFor({ state: "detached" });
 	if (viewport.width <= 390) {
 		await page.evaluate(async () => {
-			const { createNote } = await import("/assets/js/folder/notes.js");
+			const { createNote } = await import(
+				"/assets/js/folder/notes.js?v=services1"
+			);
 			const card = createNote(
 				{
 					id: "layout-fit",
@@ -786,6 +788,7 @@ async function smoke(browser, fixture, viewport) {
 		);
 		await openFolderTab(page, "hire");
 		await page.locator("dialog[open] #contactForm").waitFor();
+		await exerciseServiceNotes(page, index, mobile, snap);
 		assert.deepEqual(
 			errors.map((error) => error.message),
 			[],
@@ -999,7 +1002,7 @@ async function exerciseEvidence(page, index) {
 			`.panel[data-category="${category}"]:not([inert])`,
 		);
 		await panel.locator(".note").first().waitFor();
-		for (const note of await panel.locator(".note").all()) {
+		for (const note of await panel.locator(".note:not(.service-note)").all()) {
 			count++;
 			await note.locator("button.action").evaluate((button) => button.click());
 			await settlePaper(note);
@@ -1053,6 +1056,215 @@ async function exerciseEvidence(page, index) {
 			.waitFor();
 		await page.goto(`${index}#employers`);
 	}
+}
+
+async function exerciseServiceNotes(page, index, mobile, snap) {
+	const services = [
+		[
+			"ai",
+			"agent-app-setup",
+			"Coming to terms with your agents",
+			"I’ll help you get an AI agent working in your app, with the skills, plugins, and tools you use.",
+			"Choose a supported app with you.",
+			"Install useful skills and plugins.",
+			"Connect the tools you already use.",
+		],
+		[
+			"ai",
+			"harness-setup",
+			"Harness Setup",
+			"I’ll set up the environment your agent runs in, like Hermes or Codex, and connect the tools it needs.",
+			"Configure the harness your agent runs in.",
+			"Connect your tools and your existing Brain if you want.",
+			"Set up a new vault as separate work.",
+		],
+		[
+			"ai",
+			"obsidian-brain",
+			"If it “only had a brain”",
+			"I’ll build you an Obsidian Brain and help you and your agent fill it with your own notes and context.",
+			"Build a dedicated Obsidian vault in the format I use.",
+			"Add and organize the context you choose.",
+			"Show you how to use it with your agent.",
+		],
+		[
+			"ai",
+			"auto-agents",
+			"Auto-agents, UNITE!",
+			"I’ll set up Superpowers and the auto-agent skills I’ve built in your harness, so you can start building a pipeline where agents hand off work without pestering you at every step.",
+			"Set up Superpowers and the auto-agent skills I’ve built.",
+			"Show you how to set up and change handoffs.",
+			"Ongoing fine-tuning stays with you.",
+		],
+		[
+			"ai",
+			"vibe-engineers-toolbox",
+			"The Vibe Engineer’s Toolbox",
+			"I’ll set up the whole stack together and show you how to keep improving it.",
+			"Set up the agent, harness, Obsidian Brain, and handoffs together.",
+			"Give you a guide for your setup.",
+			"Have you make one change live with me.",
+		],
+		[
+			"build",
+			"website-review",
+			"Website Review",
+			"I’ll figure out what’s getting in the way on your website and tell you what I’d fix first.",
+			"Find issues on your site.",
+			"Explain what they affect and what I’d fix first.",
+			"Give you recommendations you can use on their own.",
+		],
+		[
+			"build",
+			"website-fixes",
+			"Website Fixes",
+			"I’ll make the fixes we agree on and check that they work.",
+			"Agree on what to change.",
+			"Make those fixes.",
+			"Check the pages and steps the fixes affect.",
+		],
+		[
+			"build",
+			"website-maintenance",
+			"Website Maintenance",
+			"I’ll help you keep your existing website up to date and working.",
+			"Agree on what needs ongoing care.",
+			"Keep those parts of your site up to date.",
+			"Check the site after changes.",
+		],
+	];
+	const activate = async (control) => {
+		assert((await control.boundingBox()).height >= 44);
+		if (mobile) await control.tap();
+		else {
+			await control.focus();
+			await page.keyboard.press("Enter");
+		}
+	};
+	const sheet = page.locator("dialog[open]");
+	const form = sheet.locator("#contactForm");
+	const message = form.locator("#quoteMessage");
+	const preference = form.locator('.contactServiceSelect[value="web-app"]');
+	const close = async () => {
+		await page.keyboard.press("Escape");
+		await sheet.waitFor({ state: "hidden" });
+	};
+	let draft = "I need help with a project.";
+	const fields = [
+		["#quoteName", "Sample Client"],
+		["#quoteEmail", "sample@example.com"],
+		["#quotePhone", "555-0100"],
+	];
+	const address = `${index}?test=service-notes`;
+	await page.goto(`${address}#hire`);
+	await form.waitFor();
+	assert.equal(await message.inputValue(), "");
+	assert.equal(await form.locator(".contactServiceSelect:checked").count(), 0);
+	await form.evaluate((element) => {
+		element.dataset.testSubmits = "0";
+		element.addEventListener(
+			"submit",
+			() => {
+				element.dataset.testSubmits = String(
+					Number(element.dataset.testSubmits) + 1,
+				);
+			},
+			{ capture: true },
+		);
+	});
+	for (const [selector, value] of fields)
+		await form.locator(selector).fill(value);
+	await preference.check();
+	await message.fill(draft);
+	await close();
+	assert.equal(await page.locator(".service-note").count(), services.length);
+	let currentCategory;
+	for (const [category, id, title, frontCopy, ...bullets] of services) {
+		if (category !== currentCategory) {
+			if (mobile) await page.locator("#folder-category").selectOption(category);
+			else await openFolderTab(page, category);
+			currentCategory = category;
+		}
+		const note = page
+			.locator(`.panel[data-category="${category}"]:not([inert])`)
+			.getByRole("article", { name: title, exact: true });
+		const front = note.getByRole("heading", { name: title, exact: true });
+		const details = note.getByRole("button", {
+			name: `See what’s included for ${title}`,
+		});
+		const back = note.getByRole("button", {
+			name: `Back one layer for ${title}`,
+		});
+		const cta = note.getByRole("link", { name: `Get a quote for ${title}` });
+		await front.waitFor();
+		assert.equal(await front.textContent(), title);
+		assert.equal(await note.locator(".note-copy p").textContent(), frontCopy);
+		const quoteHash = `#hire/${id}`;
+		assert.equal(await cta.getAttribute("href"), quoteHash);
+		await details.scrollIntoViewIfNeeded();
+		if (title === "Auto-agents, UNITE!") await snap("service-front");
+		await activate(details);
+		await settlePaper(note);
+		assert.equal(await note.getAttribute("data-layer"), "1");
+		assert.deepEqual(
+			await note.getByRole("listitem").allTextContents(),
+			bullets,
+		);
+		assert(
+			await note
+				.getByRole("heading", { name: "What’s included" })
+				.evaluate((el) => document.activeElement === el),
+		);
+		if (title === "Auto-agents, UNITE!") await snap("service-details");
+		if (category === "build") {
+			await activate(back);
+			await settlePaper(note);
+			await front.waitFor();
+		}
+		await activate(cta);
+		await form.waitFor();
+		assert.equal(page.url(), address + quoteHash);
+		assert.equal(await form.getAttribute("data-test-submits"), "0");
+		const starter = `I’m interested in ${title}.\n\n`;
+		assert.equal(await message.inputValue(), starter + draft);
+		for (const [selector, value] of fields)
+			assert.equal(await form.locator(selector).inputValue(), value);
+		assert(await preference.isChecked());
+		if (title === "Coming to terms with your agents") {
+			draft = "I need help connecting the tools my team already uses.";
+			await message.fill(starter + draft);
+			assert.equal(await message.inputValue(), starter + draft);
+			await snap("service-quote");
+		}
+		if (title === "Harness Setup") {
+			draft = "I replaced the starter with my own project summary.";
+			await message.fill(draft);
+		}
+		await close();
+		assert(await cta.evaluate((el) => document.activeElement === el));
+		if (title === "Coming to terms with your agents") {
+			await page.goForward();
+			await form.waitFor();
+			assert.equal(await message.inputValue(), starter + draft);
+			await close();
+		}
+	}
+	await openFolderTab(page, "hire");
+	await form.waitFor();
+	assert.equal(await message.inputValue(), draft);
+	assert(await preference.isChecked());
+	assert.equal(await form.getAttribute("data-test-submits"), "0");
+	await page.goto(`${index}?test=direct-service#hire/website-review`);
+	await form.waitFor();
+	assert.equal(
+		await message.inputValue(),
+		"I’m interested in Website Review.\n\n",
+	);
+	await page.goto(`${index}?test=direct-service#hire/unknown-service`);
+	await sheet.waitFor({ state: "hidden" });
+	console.log(
+		`${page.viewportSize().width}px: all eight service notes and quote drafts passed.`,
+	);
 }
 
 async function checkContrast(locator) {

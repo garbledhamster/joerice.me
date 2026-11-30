@@ -1,5 +1,5 @@
 import { createElement } from "../core/dom.js";
-import { isPortfolioExampleAddress } from "./content-store.js";
+import { isPortfolioExampleAddress } from "./content-store.js?v=services1";
 
 function element(tag, attrs, text) {
 	return createElement(tag, attrs, text === undefined ? [] : [text]);
@@ -123,11 +123,13 @@ function peel(from, to, goingBack, onFinish) {
 }
 
 export function createNote(note, layers, onInquire) {
+	const isService = Boolean(note.front);
 	const article = element("article", {
-		className: "note",
+		className: isService ? "note service-note" : "note",
 		id: `note-${note.id}`,
 		"aria-label": note.title,
 	});
+	if (note.wide) article.classList.add("note-wide");
 	let finishPeel;
 
 	function render(layer, moveFocus = false) {
@@ -137,12 +139,12 @@ export function createNote(note, layers, onInquire) {
 		article.dataset.layer = layer;
 		const face = element("div", { className: "face", "data-layer": layer });
 		const copy = element("div", { className: "note-copy" });
-		if (layer > 0) {
+		if (layer > 0 || isService) {
 			copy.tabIndex = 0;
 			copy.setAttribute("role", "group");
 			copy.setAttribute("aria-label", `Read ${note.title}`);
 		}
-		const headings = [note.title, "What’s included", note.example.title];
+		const headings = [note.title, "What’s included", note.example?.title];
 		const title = element("h2", {}, headings[layer]);
 		copy.append(title);
 		const actions = element("div", { className: "actions" });
@@ -173,12 +175,13 @@ export function createNote(note, layers, onInquire) {
 			);
 			actions.append(back);
 		}
-		if (layer < 2) {
-			if (layer === 1) {
-				const list = element("ul", {});
-				for (const line of note.included) list.append(element("li", {}, line));
-				copy.append(list);
-			}
+		if (layer === 0 && isService) copy.append(element("p", {}, note.front));
+		if (layer === 1) {
+			const list = element("ul", {});
+			for (const line of note.included) list.append(element("li", {}, line));
+			copy.append(list);
+		}
+		if (layer === 0 || (layer === 1 && !isService)) {
 			const label = layer === 0 ? "See what’s included" : "See an example";
 			actions.append(
 				element(
@@ -189,10 +192,23 @@ export function createNote(note, layers, onInquire) {
 						"aria-label": `${label} for ${note.title}`,
 						onClick: () => change(layer + 1),
 					},
-					layer === 0 ? "What’s included" : "Example",
+					layer === 0 ? (isService ? "Details" : "What’s included") : "Example",
 				),
 			);
-		} else {
+		}
+		if (isService) {
+			actions.append(
+				element(
+					"a",
+					{
+						className: "action",
+						href: `#hire/${note.id}`,
+						"aria-label": `Get a quote for ${note.title}`,
+					},
+					"Get a quote",
+				),
+			);
+		} else if (layer === 2) {
 			copy.append(
 				element("p", { className: "note-kind" }, note.example.kind),
 				element("p", {}, note.example.text),
@@ -227,7 +243,10 @@ export function createNote(note, layers, onInquire) {
 			}
 		}
 		face.append(copy, actions);
-		if (previous) {
+		if (
+			previous &&
+			!(isService && matchMedia("(prefers-reduced-motion: reduce)").matches)
+		) {
 			article.prepend(face);
 			finishPeel = peel(previous, face, goingBack, () => {
 				finishPeel = undefined;
@@ -291,7 +310,11 @@ export function createNote(note, layers, onInquire) {
 
 	article.addEventListener("click", (event) => {
 		const layer = Number(article.dataset.layer);
-		if (layer === 2 || event.target.closest("button, a")) return;
+		if (
+			(isService ? layer === 1 : layer === 2) ||
+			event.target.closest("button, a")
+		)
+			return;
 		const selection = window.getSelection();
 		if (
 			selection &&

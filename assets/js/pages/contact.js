@@ -15,6 +15,7 @@ import { sanitizeText } from "../services/sanitize.js";
 
 let contactForm = null;
 let cleanupFns = [];
+let quoteMessageStarter = "";
 
 const quoteTerms = `
       <section id="quoteTerms" aria-labelledby="quoteTermsHeading">
@@ -161,6 +162,29 @@ function updateFieldError(form, input) {
 	return Boolean(message);
 }
 
+export function prepareQuoteInquiry(serviceTitle) {
+	const message = contactForm.elements.namedItem("message");
+	const starter = serviceTitle ? `I’m interested in ${serviceTitle}.` : "";
+	const confirmation = $("#quoteConfirmation:not([hidden])");
+	if (serviceTitle && confirmation) {
+		confirmation.hidden = true;
+		$("#quoteInquiry").hidden = false;
+	}
+	if (starter === quoteMessageStarter)
+		return Boolean(serviceTitle && confirmation);
+
+	// Replace our own first line and keep the visitor’s text beneath it.
+	const draft =
+		quoteMessageStarter && message.value.startsWith(quoteMessageStarter)
+			? message.value.slice(quoteMessageStarter.length).replace(/^\n{1,2}/, "")
+			: message.value;
+	quoteMessageStarter = starter;
+	message.value = starter ? `${starter}\n\n${draft}` : draft;
+	if (message.getAttribute("aria-invalid") === "true")
+		updateFieldError(contactForm, message);
+	return true;
+}
+
 function showFormError(form, message) {
 	const error = form.querySelector("#contactError");
 	error.hidden = !message;
@@ -220,6 +244,7 @@ function setSending(form, submitBtn, sending) {
 function acceptRequest(form) {
 	if (!form.isConnected) return;
 	form.reset();
+	quoteMessageStarter = "";
 	clearSelectedServices();
 	const section = form.closest(".contact");
 	const confirmation = section.querySelector("#quoteConfirmation");
@@ -360,4 +385,5 @@ export function destroyContact() {
 	});
 	cleanupFns = [];
 	contactForm = null;
+	quoteMessageStarter = "";
 }

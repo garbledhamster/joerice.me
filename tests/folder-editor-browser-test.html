@@ -131,8 +131,8 @@
 
 		try {
 			const { initAuth } = await import("../assets/js/services/auth.js");
-			const { loadPublishedFolder } = await import("../assets/js/folder/content-store.js");
-			const { mountFolderEditor } = await import("../assets/js/folder/editor.js");
+			const { loadPublishedFolder } = await import("../assets/js/folder/content-store.js?v=services1");
+			const { mountFolderEditor } = await import("../assets/js/folder/editor.js?v=services1");
 			initAuth();
 			const refresh = async () => {
 				if (failRefresh) throw new Error("Public read unavailable");

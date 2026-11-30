@@ -578,6 +578,11 @@ p {
 		clamp(0.92rem, 8cqi, 1.5rem) / 1 "Bebas Neue",
 		sans-serif;
 }
+.service-note h2 {
+	font:
+		700 clamp(0.92rem, 8cqi, 1.15rem) / 1.12 "Space Grotesk",
+		sans-serif;
+}
 .face:not([data-layer="0"]) h2 {
 	font:
 		700 clamp(0.76rem, 5cqi, 0.92rem) / 1.2 "Space Grotesk",
@@ -643,6 +648,12 @@ p {
 }
 .actions .back {
 	block-size: auto;
+}
+.service-note .actions :is(.action, .back) {
+	min-block-size: 44px;
+}
+.service-note .face[data-layer="1"] {
+	cursor: auto;
 }
 .route-sheet {
 	width: min(780px, calc(100vw - 28px));
