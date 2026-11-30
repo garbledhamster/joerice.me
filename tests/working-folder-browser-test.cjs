@@ -1245,6 +1245,39 @@ async function exerciseServiceNotes(page, index, mobile, snap) {
 				.getByRole("heading", { name: "What’s included" })
 				.evaluate((el) => document.activeElement === el),
 		);
+		const { gap: detailGap, readableBullets } = await note
+			.locator('.face[data-layer="1"] .note-copy')
+			.evaluate(async (copy) => {
+				await document.fonts.ready;
+				const heading = copy.querySelector("h2");
+				const list = copy.querySelector("ul");
+				const gap =
+					list.getBoundingClientRect().top -
+					heading.getBoundingClientRect().bottom;
+				const top = copy.getBoundingClientRect().top + copy.clientTop;
+				const bottom = top + copy.clientHeight;
+				const initialScroll = copy.scrollTop;
+				const readableBullets = Array.from(list.children, (bullet) => {
+					copy.scrollTop += bullet.getBoundingClientRect().top - top;
+					const bounds = bullet.getBoundingClientRect();
+					return (
+						bounds.height > 0 &&
+						bounds.top >= top - 1 &&
+						bounds.bottom <= bottom + 1
+					);
+				});
+				copy.scrollTop = initialScroll;
+				return { gap, readableBullets };
+			});
+		assert(
+			detailGap >= 16,
+			`${title} detail heading-to-list gap is ${detailGap}px`,
+		);
+		assert.deepEqual(
+			readableBullets,
+			[true, true, true],
+			`${title} detail bullets should be readable`,
+		);
 		if (title === "Auto-agents, UNITE!") await snap("service-details");
 		assert.equal(await quoteLink.count(), 1);
 		assert.equal(await cta.getAttribute("href"), quoteHash);
