@@ -1231,6 +1231,12 @@ p {
 	margin: 0;
 	padding-left: 1.25em;
 }
+.working-folder .service-note .face[data-layer="1"] h2 + ul {
+	margin-block-start: 18px;
+}
+.working-folder .service-note .face[data-layer="1"] li + li {
+	margin-block-start: 4px;
+}
 @media (max-width: 720px) {
 	.route-body .grid {
 		grid-template-columns: minmax(0, 1fr);
