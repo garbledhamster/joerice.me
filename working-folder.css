@@ -646,9 +646,29 @@ p {
 .actions :is(.action, .back) {
 	min-block-size: 32px;
 }
-.actions .back {
-	block-size: auto;
+.note .back,
+.note-details {
+	display: inline-flex;
+	align-items: center;
+	min-inline-size: 44px;
+	padding: 0 5px;
+	border: 0;
+	border-radius: 4px;
+	background: transparent;
+	color: var(--muted);
 }
+.note .back {
+	block-size: auto;
+	justify-content: flex-start;
+}
+.note-details {
+	justify-content: center;
+	margin-inline-start: auto;
+}
+.note :is(.back, .note-details):hover {
+	color: var(--ink);
+}
+.note-details,
 .service-note .actions :is(.action, .back) {
 	min-block-size: 44px;
 }
@@ -959,6 +979,9 @@ p {
 .note-copy > * + * {
 	margin-top: 0.22em;
 }
+.service-note .face[data-layer="0"] h2 + p {
+	margin-block-start: 9px;
+}
 .panel,
 .note-copy {
 	scrollbar-width: thin;
@@ -1231,7 +1254,7 @@ p {
 	white-space: pre-line;
 }
 
-:is(.back, .sheet-close) svg {
+:is(.back, .note-details, .sheet-close) svg {
 	inline-size: 20px;
 	block-size: 20px;
 	fill: none;
@@ -1239,6 +1262,10 @@ p {
 	stroke-width: 2;
 	stroke-linecap: round;
 	stroke-linejoin: round;
+}
+.note :is(.back, .note-details) svg {
+	inline-size: 16px;
+	block-size: 16px;
 }
 
 .route-sheet[data-route="hire"] {

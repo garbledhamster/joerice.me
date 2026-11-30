@@ -252,7 +252,7 @@ async function checkMotion(page, index, viewport) {
 	if (viewport.width <= 390) {
 		await page.evaluate(async () => {
 			const { createNote } = await import(
-				"/assets/js/folder/notes.js?v=services1"
+				"/assets/js/folder/notes.js?v=services2"
 			);
 			const card = createNote(
 				{
@@ -1188,24 +1188,45 @@ async function exerciseServiceNotes(page, index, mobile, snap) {
 		const note = page
 			.locator(`.panel[data-category="${category}"]:not([inert])`)
 			.getByRole("article", { name: title, exact: true });
-		const front = note.getByRole("heading", { name: title, exact: true });
-		const details = note.getByRole("button", {
+		const front = note.locator(':scope > .face[data-layer="0"]');
+		const heading = front.getByRole("heading", { name: title, exact: true });
+		const details = front.getByRole("button", {
 			name: `See what’s included for ${title}`,
+			exact: true,
 		});
 		const back = note.getByRole("button", {
 			name: `Back one layer for ${title}`,
 		});
 		const cta = note.getByRole("link", { name: `Get a quote for ${title}` });
-		await front.waitFor();
-		assert.equal(await front.textContent(), title);
-		assert.equal(await note.locator(".note-copy p").textContent(), frontCopy);
 		const quoteHash = `#hire/${id}`;
-		assert.equal(await cta.getAttribute("href"), quoteHash);
+		const quoteLink = note.locator(`a[href="${quoteHash}"]`);
+		await heading.waitFor();
+		assert.equal(await front.locator("p").textContent(), frontCopy);
+		assert.equal(
+			(await front.innerText()).replace(/\s+/g, " ").trim(),
+			`${title} ${frontCopy}`,
+		);
+		assert.equal(await front.locator("button").count(), 1);
+		assert.equal(await details.locator('svg[aria-hidden="true"]').count(), 1);
+		assert.equal(await note.locator("a").count(), 0);
+		const gap = await heading.evaluate(
+			(el) => el.nextElementSibling.offsetTop - el.offsetTop - el.offsetHeight,
+		);
+		assert(gap >= 8 && gap <= 10, `${title} has a ${gap}px title-to-copy gap`);
 		await details.scrollIntoViewIfNeeded();
 		if (title === "Auto-agents, UNITE!") await snap("service-front");
-		await activate(details);
+		if (mobile) {
+			if (category === "ai") await heading.tap();
+			else await activate(details);
+		} else {
+			await front.locator(".note-copy").focus();
+			await page.keyboard.press("Tab");
+			assert(await details.evaluate((el) => document.activeElement === el));
+			await page.keyboard.press("Enter");
+		}
 		await settlePaper(note);
 		assert.equal(await note.getAttribute("data-layer"), "1");
+		assert.equal(await front.count(), 0);
 		assert.deepEqual(
 			await note.getByRole("listitem").allTextContents(),
 			bullets,
@@ -1216,11 +1237,8 @@ async function exerciseServiceNotes(page, index, mobile, snap) {
 				.evaluate((el) => document.activeElement === el),
 		);
 		if (title === "Auto-agents, UNITE!") await snap("service-details");
-		if (category === "build") {
-			await activate(back);
-			await settlePaper(note);
-			await front.waitFor();
-		}
+		assert.equal(await quoteLink.count(), 1);
+		assert.equal(await cta.getAttribute("href"), quoteHash);
 		await activate(cta);
 		await form.waitFor();
 		assert.equal(page.url(), address + quoteHash);
@@ -1248,6 +1266,12 @@ async function exerciseServiceNotes(page, index, mobile, snap) {
 			assert.equal(await message.inputValue(), starter + draft);
 			await close();
 		}
+		await activate(back);
+		assert.equal(await quoteLink.count(), 0);
+		await settlePaper(note);
+		await heading.waitFor();
+		assert.equal(await note.getAttribute("data-layer"), "0");
+		assert(await details.evaluate((el) => document.activeElement === el));
 	}
 	await openFolderTab(page, "hire");
 	await form.waitFor();
