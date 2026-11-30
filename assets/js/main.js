@@ -12,7 +12,7 @@ import {
 	getSocialLinksTemplate,
 } from "./components/profile.js";
 import { ready } from "./core/dom.js";
-import { mountWorkingFolder } from "./folder/app.js?v=services1";
+import { mountWorkingFolder } from "./folder/app.js?v=services2";
 import {
 	getContactTemplate,
 	initContact,

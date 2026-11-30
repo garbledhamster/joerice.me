@@ -5,6 +5,20 @@ function element(tag, attrs, text) {
 	return createElement(tag, attrs, text === undefined ? [] : [text]);
 }
 
+function noteArrow(direction) {
+	const svgNamespace = "http://www.w3.org/2000/svg";
+	const icon = document.createElementNS(svgNamespace, "svg");
+	icon.setAttribute("viewBox", "0 0 24 24");
+	icon.setAttribute("aria-hidden", "true");
+	icon.setAttribute("focusable", "false");
+	const path = document.createElementNS(svgNamespace, "path");
+	path.setAttribute("d", "M19 12H5m0 0 7-7m-7 7 7 7");
+	if (direction === "forward")
+		path.setAttribute("transform", "translate(24 0) scale(-1 1)");
+	icon.append(path);
+	return icon;
+}
+
 // Each hinge paints a slice of the same face. The real controls stay on the card.
 function paperStrip(face, start, portion, offset) {
 	const hinge = element("div", { className: "paper-hinge" });
@@ -150,19 +164,6 @@ export function createNote(note, layers, onInquire) {
 		const actions = element("div", { className: "actions" });
 
 		if (layer > 0) {
-			const icon = document.createElementNS(
-				"http://www.w3.org/2000/svg",
-				"svg",
-			);
-			icon.setAttribute("viewBox", "0 0 24 24");
-			icon.setAttribute("aria-hidden", "true");
-			icon.setAttribute("focusable", "false");
-			const path = document.createElementNS(
-				"http://www.w3.org/2000/svg",
-				"path",
-			);
-			path.setAttribute("d", "M19 12H5m0 0 7-7m-7 7 7 7");
-			icon.append(path);
 			const back = element(
 				"button",
 				{
@@ -171,7 +172,7 @@ export function createNote(note, layers, onInquire) {
 					"aria-label": `Back one layer for ${note.title}`,
 					onClick: () => change(layer - 1),
 				},
-				icon,
+				noteArrow("back"),
 			);
 			actions.append(back);
 		}
@@ -181,22 +182,25 @@ export function createNote(note, layers, onInquire) {
 			for (const line of note.included) list.append(element("li", {}, line));
 			copy.append(list);
 		}
+		const isServiceFront = isService && layer === 0;
+		let detailsCue;
 		if (layer === 0 || (layer === 1 && !isService)) {
 			const label = layer === 0 ? "See what’s included" : "See an example";
-			actions.append(
-				element(
-					"button",
-					{
-						type: "button",
-						className: "action",
-						"aria-label": `${label} for ${note.title}`,
-						onClick: () => change(layer + 1),
-					},
-					layer === 0 ? (isService ? "Details" : "What’s included") : "Example",
-				),
+			const buttonText = layer === 0 ? "What’s included" : "Example";
+			const forward = element(
+				"button",
+				{
+					type: "button",
+					className: isServiceFront ? "note-details" : "action",
+					"aria-label": `${label} for ${note.title}`,
+					onClick: () => change(layer + 1),
+				},
+				isServiceFront ? noteArrow("forward") : buttonText,
 			);
+			if (isServiceFront) detailsCue = forward;
+			actions.append(forward);
 		}
-		if (isService) {
+		if (isService && layer === 1) {
 			actions.append(
 				element(
 					"a",
@@ -247,6 +251,13 @@ export function createNote(note, layers, onInquire) {
 			previous &&
 			!(isService && matchMedia("(prefers-reduced-motion: reduce)").matches)
 		) {
+			if (isServiceFront && goingBack) {
+				// Keep the outgoing details painted during the peel without a live link.
+				const quote = previous.querySelector(".actions a");
+				quote?.replaceWith(
+					element("span", { className: quote.className }, quote.textContent),
+				);
+			}
 			article.prepend(face);
 			finishPeel = peel(previous, face, goingBack, () => {
 				finishPeel = undefined;
@@ -258,8 +269,8 @@ export function createNote(note, layers, onInquire) {
 			fitTitle(copy.querySelector("h2"), article, layer),
 		);
 		if (moveFocus) {
-			title.tabIndex = -1;
-			title.focus({ preventScroll: true });
+			if (!detailsCue) title.tabIndex = -1;
+			(detailsCue ?? title).focus({ preventScroll: true });
 		}
 	}
 
@@ -274,10 +285,12 @@ export function createNote(note, layers, onInquire) {
 		};
 		const fit = () => {
 			if (!title.isConnected || !card.contains(title)) return;
+			const copy = title.parentElement;
 			if (
 				layer === 0 &&
-				countLines() >= 3 &&
-				!card.classList.contains("note-wide")
+				!card.classList.contains("note-wide") &&
+				(countLines() >= 3 ||
+					(isService && copy.scrollHeight > copy.clientHeight + 1))
 			) {
 				card.classList.add("note-wide");
 				requestAnimationFrame(fit);

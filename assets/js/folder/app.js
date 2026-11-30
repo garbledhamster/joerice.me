@@ -29,7 +29,7 @@ import {
 import { employers, guide } from "./contents.js";
 import { mountPortfolioTour } from "./kal-tour.js?v=kalvoice2";
 import { mountFolderMotion } from "./motion.js";
-import { createNote } from "./notes.js?v=services1";
+import { createNote } from "./notes.js?v=services2";
 import { startingCatalog } from "./starting-catalog.js?v=services1";
 import { folderTemplate, setupTabs } from "./template.js";
 
