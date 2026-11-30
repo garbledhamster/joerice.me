@@ -519,6 +519,7 @@ function Nr(e, i) {
     if (!guideHeader) {
       guideHeader = makeGuideHeader();
       Ne.append(guideHeader);
+      if (o.voiceTip) Ne.append(o.voiceTip);
     }
     L.replaceChildren();
     if (L.parentElement !== D) D.prepend(L);
@@ -1965,6 +1966,15 @@ w.addEventListener("click",e=>{Eo&&(e.preventDefault(),e.stopImmediatePropagatio
   color: var(--kal-muted);
   font-size: 11px;
   font-weight: 650;
+}
+.kal-voice-tip:not([hidden]) {
+  margin: 2px 7px 5px;
+  padding: 6px 9px;
+  border: 1px solid #bd8bad;
+  border-radius: 8px;
+  background: #302433;
+  color: #fff4fa;
+  font: 500 13px/1.4 system-ui, sans-serif;
 }
 .kal-bubble[data-guide-unlocked] .kal-guide-identity {
   cursor: grab;

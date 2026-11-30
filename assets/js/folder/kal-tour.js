@@ -1,4 +1,4 @@
-import { createPortfolioVoice } from "./kal-voice.js";
+import { createPortfolioVoice } from "./kal-voice.js?v=kalvoice2";
 
 const welcome = "What would you like to do?";
 
@@ -105,6 +105,7 @@ export function mountPortfolioTour(app) {
 	if (stops.length !== Object.keys(captions).length) return;
 
 	let guide;
+	let opened = false;
 	const voice = createPortfolioVoice((active, speechFrame) =>
 		guide?.setVoicing(active, speechFrame),
 	);
@@ -116,7 +117,7 @@ export function mountPortfolioTour(app) {
 	function reveal(id) {
 		const target = stops.find((stop) => stop.id === id)?.target;
 		if (!target) return;
-		voice.show(captions[id].text);
+		if (opened) voice.show(captions[id].text);
 		const button = target.querySelector(".tab-toggle");
 		const compact = button && target.parentElement.hasAttribute("data-compact");
 		if (!compact || disclosed !== button) reset();
@@ -139,6 +140,7 @@ export function mountPortfolioTour(app) {
 	}
 	function sync() {
 		if (blocked()) {
+			opened = false;
 			voice.stop();
 			guide?.destroy();
 			guide = undefined;
@@ -152,13 +154,17 @@ export function mountPortfolioTour(app) {
 					pronouns: "he/him",
 					welcome,
 					voiceControl: voice.button,
+					voiceTip: voice.tip,
 					audioDrivenFace: true,
 					expression: (id) => captions[id]?.expression,
 					clickCue: (id) => captions[id]?.clickCue,
 					hidePanelWhileDragging: true,
 					hidePanelWhileTravelling: true,
-					onMenu: () => voice.show(welcome),
+					onMenu: () => {
+						if (opened) voice.show(welcome);
+					},
 					onOpenChange: (open) => {
+						opened = open;
 						if (open) {
 							const current = root.querySelector(
 								"[data-kal-target][data-tour-stop]",
@@ -197,7 +203,7 @@ export function mountPortfolioTour(app) {
 	});
 
 	const script = document.createElement("script");
-	script.src = "/assets/vendor/ai-helpers-presentation.js?v=kal-travel";
+	script.src = "/assets/vendor/ai-helpers-presentation.js?v=kalvoice2";
 	script.async = true;
 	script.addEventListener("load", sync, { once: true });
 	document.head.append(script);
