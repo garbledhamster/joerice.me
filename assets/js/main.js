@@ -12,7 +12,7 @@ import {
 	getSocialLinksTemplate,
 } from "./components/profile.js";
 import { ready } from "./core/dom.js";
-import { mountWorkingFolder } from "./folder/app.js";
+import { mountWorkingFolder } from "./folder/app.js?v=ft1c";
 import { getContactTemplate, initContact } from "./pages/contact.js";
 import { getGalleryTemplate, initGallery } from "./pages/gallery.js";
 import { getHireTemplate, initHire } from "./pages/hire.js";
