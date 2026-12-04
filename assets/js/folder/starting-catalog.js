@@ -367,6 +367,28 @@ export const startingCatalog = [
 				],
 			},
 			{
+				id: "post-ai",
+				title: "Post-Ai",
+				front:
+					"My take is to put an agent on a schedule to review how AI is used in your business and suggest what to improve.",
+				included: [
+					"Review how AI fits into your sites, tools, accounts, and day-to-day work.",
+					"Pick what the agent can check and what you want to approve yourself.",
+					"I can walk you through setting it up and reviewing its recommendations.",
+				],
+			},
+			{
+				id: "post-quantum",
+				title: "Post-Quantum",
+				front:
+					"I’d start by looking at where your business relies on encryption. A scheduled agent can keep track of what needs attention.",
+				included: [
+					"Map where your sites, backups, and vendors rely on encryption.",
+					"Set up a scheduled agent to track post-quantum updates from your providers.",
+					"I can show you how to run it and decide what to update first.",
+				],
+			},
+			{
 				id: "ai-workflow",
 				serviceId: "ai-coaching",
 				title: "Set up AI around your work",

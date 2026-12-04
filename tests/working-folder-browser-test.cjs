@@ -1126,6 +1126,24 @@ async function exerciseServiceNotes(page, index, mobile, snap) {
 			"Have you make one change live with me.",
 		],
 		[
+			"ai",
+			"post-ai",
+			"Post-Ai",
+			"My take is to put an agent on a schedule to review how AI is used in your business and suggest what to improve.",
+			"Review how AI fits into your sites, tools, accounts, and day-to-day work.",
+			"Pick what the agent can check and what you want to approve yourself.",
+			"I can walk you through setting it up and reviewing its recommendations.",
+		],
+		[
+			"ai",
+			"post-quantum",
+			"Post-Quantum",
+			"I’d start by looking at where your business relies on encryption. A scheduled agent can keep track of what needs attention.",
+			"Map where your sites, backups, and vendors rely on encryption.",
+			"Set up a scheduled agent to track post-quantum updates from your providers.",
+			"I can show you how to run it and decide what to update first.",
+		],
+		[
 			"build",
 			"website-review",
 			"Website Review",
@@ -1342,7 +1360,7 @@ async function exerciseServiceNotes(page, index, mobile, snap) {
 	await page.goto(`${index}?test=direct-service#hire/unknown-service`);
 	await sheet.waitFor({ state: "hidden" });
 	console.log(
-		`${page.viewportSize().width}px: all eight service notes and quote drafts passed.`,
+		`${page.viewportSize().width}px: all ${services.length} service notes and quote drafts passed.`,
 	);
 }
 
