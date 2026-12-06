@@ -496,6 +496,58 @@ p {
 	max-width: 59ch;
 	overflow-wrap: anywhere;
 }
+
+.intro:has(.mission-note) > div {
+	flex: 1 1 18rem;
+}
+
+.mission-note {
+	position: relative;
+	flex: 1.5 1 25rem;
+	min-inline-size: 0;
+	padding: 1rem 1.35rem 1.25rem;
+	background: var(--paper);
+	color: var(--ink);
+	border: 1px solid #71654245;
+	box-shadow: 1px 3px 6px #31291228;
+}
+
+.mission-note::after {
+	content: "";
+	position: absolute;
+	inset: auto 0 0 auto;
+	width: 18px;
+	height: 18px;
+	background: linear-gradient(
+		135deg,
+		transparent 47%,
+		#b9a775 50%,
+		#fff8db 65%
+	);
+}
+
+.mission-note h2 {
+	margin: 0;
+	font:
+		1.65rem / 1.1 "Bebas Neue",
+		sans-serif;
+}
+
+.mission-note p {
+	margin: 0.6em 0 0;
+	line-height: 1.45;
+}
+
+.mission-note details {
+	margin-block-start: 0.5rem;
+}
+
+.mission-note summary {
+	width: fit-content;
+	padding-block: 0.45rem;
+	font-weight: 700;
+	cursor: pointer;
+}
 .handoff {
 	align-self: center;
 	background: #faf7ef;
