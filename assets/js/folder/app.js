@@ -128,6 +128,23 @@ export function mountWorkingFolder(root) {
 				element("p", {}, category.intro),
 			);
 			intro.append(lead);
+			if (category.mission) {
+				const mission = element("section", {
+					className: "mission-note",
+					"aria-labelledby": "folder-mission-title",
+				});
+				const details = element("details", {});
+				details.append(
+					element("summary", {}, "Where AI fits"),
+					element("p", {}, category.mission.ai),
+				);
+				mission.append(
+					element("h2", { id: "folder-mission-title" }, "My mission"),
+					element("p", {}, category.mission.statement),
+					details,
+				);
+				intro.append(mission);
+			}
 			if (category.handoff) {
 				const aside = element("aside", { className: "handoff" });
 				aside.append(

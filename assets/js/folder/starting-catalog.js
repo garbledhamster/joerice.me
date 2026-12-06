@@ -2,6 +2,11 @@ export const startingCatalog = [
 	{
 		id: "about",
 		name: "About",
+		mission: {
+			statement:
+				"I want to help as many people as I can build what they’ve been dreaming about. I want to help businesses give their staff the time, tools, and support to do good work. Helping the people around me is how I hope to leave a better world for my children.",
+			ai: "Full-stack development gives me a way to build tools. Figuring out what would actually help starts with listening to the people doing the work. I’m also working on ways to help AI reason through problems, and to help people use it well while bringing their own experience and judgment to the decisions they make.",
+		},
 		intro:
 			"I build software, work on the systems people rely on, and teach the AI process I use in my own work. Pick a note to see what I’ve done and how I can help.",
 		notes: [],
