@@ -947,6 +947,16 @@ async function exerciseArchive(page, index, snap) {
 
 async function exerciseAboutCards(page, mobile) {
 	const about = page.locator('.panel[data-category="about"]:not([inert])');
+	const mission = about.getByRole("region", { name: "My mission" });
+	assert.match(await mission.innerText(), /my children/);
+	const summary = mission.locator("summary");
+	const ai = mission.getByText(/Full-stack development gives me/);
+	assert.equal(await ai.isVisible(), false);
+	if (mobile) await summary.tap();
+	else await summary.press("Enter");
+	assert(await ai.isVisible());
+	await summary.press("Enter");
+	assert.equal(await ai.isVisible(), false);
 	const cards = about.locator(".notes a.note");
 	const categories = [
 		["build", "Build"],
