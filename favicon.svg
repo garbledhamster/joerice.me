@@ -1,1 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 256 256"><title>Joe Rice Builder</title><rect width="256" height="256" rx="36" fill="#FFCF00"/><path d="M16 37 H240 L170 147 H159 V118 H97 V147 H86 Z M116 138 H140 V159 H162 L128 213 L94 159 H116 Z" fill="#19231C"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="556 128 528 528">
+  <title>Joe Rice Builder owl</title>
+  <circle cx="820" cy="392" r="255" fill="#ffcf00" stroke="none" stroke-width="0"/>
+  <g id="diamond-feather-grid">
+    <clipPath id="diamond-disc-clip">
+      <circle cx="820" cy="392" r="255"/>
+    </clipPath>
+    <g id="rising-diagonals" clip-path="url(#diamond-disc-clip)" stroke="#161613" stroke-width="7" stroke-linecap="round">
+      <line x1="500" y1="280.0" x2="1140" y2="-616.0"/>
+      <line x1="500" y1="392.0" x2="1140" y2="-504.0"/>
+      <line x1="500" y1="504.0" x2="1140" y2="-392.0"/>
+      <line x1="500" y1="616.0" x2="1140" y2="-280.0"/>
+      <line x1="500" y1="728.0" x2="1140" y2="-168.0"/>
+      <line x1="500" y1="840.0" x2="1140" y2="-56.0"/>
+      <line x1="500" y1="952.0" x2="1140" y2="56.0"/>
+      <line x1="500" y1="1064.0" x2="1140" y2="168.0"/>
+      <line x1="500" y1="1176.0" x2="1140" y2="280.0"/>
+      <line x1="500" y1="1288.0" x2="1140" y2="392.0"/>
+      <line x1="500" y1="1400.0" x2="1140" y2="504.0"/>
+    </g>
+    <g id="falling-diagonals" clip-path="url(#diamond-disc-clip)" stroke="#161613" stroke-width="7" stroke-linecap="round">
+      <line x1="500" y1="-616.0" x2="1140" y2="280.0"/>
+      <line x1="500" y1="-504.0" x2="1140" y2="392.0"/>
+      <line x1="500" y1="-392.0" x2="1140" y2="504.0"/>
+      <line x1="500" y1="-280.0" x2="1140" y2="616.0"/>
+      <line x1="500" y1="-168.0" x2="1140" y2="728.0"/>
+      <line x1="500" y1="-56.0" x2="1140" y2="840.0"/>
+      <line x1="500" y1="56.0" x2="1140" y2="952.0"/>
+      <line x1="500" y1="168.0" x2="1140" y2="1064.0"/>
+      <line x1="500" y1="280.0" x2="1140" y2="1176.0"/>
+      <line x1="500" y1="392.0" x2="1140" y2="1288.0"/>
+      <line x1="500" y1="504.0" x2="1140" y2="1400.0"/>
+    </g>
+  </g>
+  <polygon points="584.5833,294 1055.4167,294 1005,390 979,451 940,497 884,521 820,647 756,521 700,497 661,451 635,390" fill="#161613" id="triangle-head"/>
+  <polygon points="820,137 849,199 869,199 869,249 899,249 899,300 930,300 930,352 972.0538,352 972.0538,419 857,419 857,591.5196 820,647 783,591.5196 783,419 667.9462,419 667.9462,352 710,352 710,300 741,300 741,249 771,249 771,199 791,199" fill="#ffcf00" id="forehead-feather"/>
+  <polyline points="741,294 741,249 771,249 771,199 791,199 820,137 849,199 869,199 869,249 899,249 899,294" fill="none" stroke="#161613" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" id="forehead-outline"/>
+  <polyline points="584.5833,294 635,390 661,451 700,497 756,521 820,647 884,521 940,497 979,451 1005,390 1055.4167,294" fill="none" stroke="#161613" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" id="head-outline"/>
+  <path id="beak-outline" d="M820 463 L849 482 L820 548 L791 482 Z M820 463 L820 519" fill="none" stroke="#161613" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <g id="head-tufts" fill="#161613">
+    <path d="M705 424 Q689 400 682 368 L701 386 L698 375 Q719 391 746 424 Z"/>
+    <g transform="translate(1640 0) scale(-1 1)">
+      <path d="M705 424 Q689 400 682 368 L701 386 L698 375 Q719 391 746 424 Z"/>
+    </g>
+  </g>
+  <g id="eyes">
+    <circle cx="732" cy="449" r="27" fill="#ffcf00" stroke="#d04a35" stroke-width="3.5"/>
+    <circle cx="732" cy="450" r="14.8" fill="#161613"/>
+    <circle cx="908" cy="449" r="27" fill="#ffcf00" stroke="#d04a35" stroke-width="3.5"/>
+    <circle cx="908" cy="450" r="14.8" fill="#161613"/>
+  </g>
+  <circle cx="820" cy="392" r="255" fill="none" stroke="#161613" stroke-width="9"/>
+</svg>

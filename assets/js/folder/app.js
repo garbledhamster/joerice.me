@@ -31,7 +31,7 @@ import { mountPortfolioTour } from "./kal-tour.js?v=kalvoice2";
 import { mountFolderMotion } from "./motion.js";
 import { createNote } from "./notes.js?v=services2";
 import { startingCatalog } from "./starting-catalog.js?v=services2";
-import { folderTemplate, setupTabs } from "./template.js";
+import { folderTemplate, setupTabs } from "./template.js?v=owl05";
 
 const titles = {
 	hire: "Hire me",
