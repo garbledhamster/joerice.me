@@ -1,0 +1,52 @@
+:root {
+	color-scheme: light;
+	font-family: system-ui, sans-serif;
+	color: #171713;
+	background: #faf9f5;
+}
+body {
+	margin: 0;
+}
+main {
+	width: min(58rem, calc(100% - 2rem));
+	margin: 0 auto;
+	padding: clamp(1.25rem, 4vw, 3rem) 0;
+}
+h1 {
+	font-size: clamp(2rem, 5vw, 3.5rem);
+	line-height: 1.05;
+	letter-spacing: -0.035em;
+	margin: 1.25rem 0;
+}
+video {
+	display: block;
+	width: 100%;
+	aspect-ratio: 716 / 416;
+	object-fit: contain;
+	background: #171713;
+}
+p {
+	max-width: 62ch;
+	font-size: 1.05rem;
+	line-height: 1.5;
+}
+nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1.5rem;
+}
+a {
+	display: inline-block;
+	padding: 0.5rem 0;
+	color: inherit;
+	text-underline-offset: 0.2em;
+}
+a:focus-visible {
+	outline: 3px solid currentColor;
+	outline-offset: 3px;
+}
+@media (max-width: 600px) {
+	video {
+		aspect-ratio: 716 / 500;
+	}
+}
