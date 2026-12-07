@@ -129,6 +129,7 @@ export function mountWorkingFolder(root) {
 			);
 			intro.append(lead);
 			if (category.mission) {
+				lead.append(element("a", { href: "/owl/" }, "The story behind my owl"));
 				const mission = element("section", {
 					className: "mission-note",
 					"aria-labelledby": "folder-mission-title",
