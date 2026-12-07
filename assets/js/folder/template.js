@@ -286,7 +286,7 @@ export function folderTemplate({
 		<a class="skip" href="#whiteboard">Skip to the whiteboard</a>
 		<div class="folder">
 			<header class="masthead">
-				<a class="wordmark" href="#about" aria-label="Joe Rice home"><svg class="wordmark-icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M16 37 H240 L170 147 H151 V125 H105 V147 H86 Z M116 138 H140 V159 H162 L128 213 L94 159 H116 Z"/></svg>Joe Rice.</a>
+				<a class="wordmark" href="#about" aria-label="Joe Rice home"><img class="wordmark-icon" src="/favicon.svg?v=owl05" width="64" height="64" alt="">Joe Rice.</a>
 			</header>
 			${rail("site-links", "Joe’s sites", companionSites)}
 			<div class="workspace">
