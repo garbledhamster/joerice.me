@@ -12,7 +12,7 @@ import {
 	getSocialLinksTemplate,
 } from "./components/profile.js";
 import { ready } from "./core/dom.js";
-import { mountWorkingFolder } from "./folder/app.js?v=owl-story";
+import { mountWorkingFolder } from "./folder/app.js?v=owl-player";
 import {
 	getContactTemplate,
 	initContact,

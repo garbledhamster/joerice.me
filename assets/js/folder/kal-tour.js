@@ -136,7 +136,7 @@ export function mountPortfolioTour(app) {
 			: target;
 	}
 	function blocked() {
-		return Boolean(document.querySelector(".route-sheet[open], .modal.show"));
+		return Boolean(document.querySelector("dialog[open], .modal.show"));
 	}
 	function sync() {
 		if (blocked()) {
