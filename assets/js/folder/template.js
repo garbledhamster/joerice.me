@@ -1,3 +1,13 @@
+const owlLogo =
+	'<img class="wordmark-icon" src="/favicon.svg?v=owl05" width="64" height="64" alt="">';
+
+export const owlStoryCard = `
+	<a class="owl-story" href="/owl/">
+		${owlLogo}
+		<span>The story behind my owl</span>
+		<span aria-hidden="true">→</span>
+	</a>`;
+
 const companionSites = [
 	["Ourstuff", "https://ourstuff.space/", "ourstuff"],
 	["The Classics", "https://classics.ourstuff.space/", "classics"],
@@ -286,7 +296,8 @@ export function folderTemplate({
 		<a class="skip" href="#whiteboard">Skip to the whiteboard</a>
 		<div class="folder">
 			<header class="masthead">
-				<a class="wordmark" href="#about" aria-label="Joe Rice home"><img class="wordmark-icon" src="/favicon.svg?v=owl05" width="64" height="64" alt="">Joe Rice.</a>
+				<a class="owl-link" href="/owl/" aria-label="The story behind my owl" title="The story behind my owl">${owlLogo}</a>
+				<a class="wordmark" href="#about" aria-label="Joe Rice home">Joe Rice.</a>
 			</header>
 			${rail("site-links", "Joe’s sites", companionSites)}
 			<div class="workspace">
