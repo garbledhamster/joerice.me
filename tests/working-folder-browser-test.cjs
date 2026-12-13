@@ -12,6 +12,7 @@ const mime = {
 	".js": "text/javascript",
 	".json": "application/json",
 	".yaml": "text/plain",
+	".svg": "image/svg+xml",
 	".jpg": "image/jpeg",
 };
 const server = createServer(async (request, response) => {
@@ -947,6 +948,18 @@ async function exerciseArchive(page, index, snap) {
 
 async function exerciseAboutCards(page, mobile) {
 	const about = page.locator('.panel[data-category="about"]:not([inert])');
+	const masthead = page.locator(".masthead");
+	const home = masthead.getByRole("link", { name: "Joe Rice home" });
+	assert.equal(await home.getAttribute("href"), "#about");
+	const name = "The story behind my owl";
+	for (const container of [masthead, about]) {
+		const link = container.getByRole("link", { name, exact: true });
+		assert.equal(await link.count(), 1);
+		assert.equal(await link.getAttribute("href"), "/owl/");
+		const owl = link.locator("img");
+		assert(await owl.isVisible());
+		assert.equal(await owl.getAttribute("src"), "/favicon.svg?v=owl05");
+	}
 	const mission = about.getByRole("region", { name: "My mission" });
 	assert.match(await mission.innerText(), /my children/);
 	const summary = mission.locator("summary");

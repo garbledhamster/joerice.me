@@ -31,7 +31,11 @@ import { mountPortfolioTour } from "./kal-tour.js?v=kalvoice2";
 import { mountFolderMotion } from "./motion.js";
 import { createNote } from "./notes.js?v=services2";
 import { startingCatalog } from "./starting-catalog.js?v=services2";
-import { folderTemplate, setupTabs } from "./template.js?v=owl05";
+import {
+	folderTemplate,
+	owlStoryCard,
+	setupTabs,
+} from "./template.js?v=owl-story";
 
 const titles = {
 	hire: "Hire me",
@@ -129,7 +133,7 @@ export function mountWorkingFolder(root) {
 			);
 			intro.append(lead);
 			if (category.mission) {
-				lead.append(element("a", { href: "/owl/" }, "The story behind my owl"));
+				lead.insertAdjacentHTML("beforeend", owlStoryCard);
 				const mission = element("section", {
 					className: "mission-note",
 					"aria-labelledby": "folder-mission-title",

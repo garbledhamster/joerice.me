@@ -104,15 +104,24 @@ p {
 		max(4vw, env(safe-area-inset-right, 0px)) 7px
 		max(4vw, env(safe-area-inset-left, 0px));
 	background: var(--yellow);
-}
-.wordmark {
-	display: inline-flex;
-	align-items: center;
 	gap: clamp(8px, 1.1vw, 16px);
+}
+.wordmark,
+.owl-link {
 	font:
 		clamp(2.6rem, 5vw, 4.2rem) / 0.94 "Bebas Neue",
 		sans-serif;
 	text-decoration: none;
+}
+.owl-link {
+	display: grid;
+	place-items: center;
+	min-width: 44px;
+	min-height: 44px;
+	border-radius: 50%;
+}
+.owl-link:is(:hover, :focus-visible) {
+	box-shadow: 0 0 0 2px var(--ink);
 }
 .wordmark-icon {
 	width: 1em;
@@ -499,6 +508,33 @@ p {
 
 .intro:has(.mission-note) > div {
 	flex: 1 1 18rem;
+}
+
+.owl-story {
+	display: flex;
+	align-items: center;
+	gap: clamp(0.4rem, 3cqi, 0.75rem);
+	max-inline-size: 22rem;
+	margin-block-start: 1rem;
+	padding: 0.65rem 1rem 0.65rem 0.75rem;
+	color: var(--ink);
+	background: var(--yellow);
+	border: 1px solid #71654245;
+	box-shadow: 1px 3px 6px #31291228;
+	font-weight: 700;
+	line-height: 1.2;
+	text-wrap: balance;
+	text-decoration: none;
+}
+.owl-story .wordmark-icon {
+	font-size: 3rem;
+}
+.owl-story span:last-child {
+	margin-inline-start: auto;
+	font-size: 1.5rem;
+}
+.owl-story:is(:hover, :focus-visible) span:first-of-type {
+	text-decoration: underline;
 }
 
 .mission-note {
