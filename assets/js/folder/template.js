@@ -2,7 +2,7 @@ const owlLogo =
 	'<img class="wordmark-icon" src="/favicon.svg?v=owl05" width="64" height="64" alt="">';
 
 export const owlStoryCard = `
-	<a class="owl-story" href="/owl/">
+	<a class="owl-story" href="/owl/" aria-haspopup="dialog" aria-controls="owl-player">
 		${owlLogo}
 		<span>The story behind my owl</span>
 		<span aria-hidden="true">→</span>
@@ -296,7 +296,7 @@ export function folderTemplate({
 		<a class="skip" href="#whiteboard">Skip to the whiteboard</a>
 		<div class="folder">
 			<header class="masthead">
-				<a class="owl-link" href="/owl/" aria-label="The story behind my owl" title="The story behind my owl">${owlLogo}</a>
+				<a class="owl-link" href="/owl/" aria-haspopup="dialog" aria-controls="owl-player" aria-label="The story behind my owl" title="The story behind my owl">${owlLogo}</a>
 				<a class="wordmark" href="#about" aria-label="Joe Rice home">Joe Rice.</a>
 			</header>
 			${rail("site-links", "Joe’s sites", companionSites)}
@@ -316,6 +316,19 @@ export function folderTemplate({
 			</div>
 			${rail("guide", "Guides", [["How to build an idea", "#guide", "guide"]], { sheets: true })}
 		</div>
+		<dialog id="owl-player" class="owl-player" aria-labelledby="owl-title">
+			<header class="sheet-heading">
+				${owlLogo}
+				<h2 id="owl-title">The story behind my owl</h2>
+				<button type="button" class="sheet-close" aria-label="Close video" title="Close video">${icon("close")}</button>
+			</header>
+			<video controls playsinline preload="none" aria-labelledby="owl-title" aria-describedby="owl-caption">
+				<source media="(max-width: 600px)" src="/owl/owl-phone.mp4?v=open-sky" type="video/mp4">
+				<source src="/owl/owl.mp4?v=open-sky" type="video/mp4">
+				<track kind="captions" srclang="en" label="Joe&#8217;s script" src="/owl/script.vtt?v=20261206a">
+			</video>
+			<p id="owl-caption">It starts with you and an idea. I bring the system I’ve built over two decades in technology. We set aside time to sketch what you want to build, figure out who might use it first, and build something they can use. Your lines and mine cross to make the feathers. The finished owl stands for the lessons we learned and the wisdom we gained.</p>
+		</dialog>
 		<dialog class="route-sheet" aria-labelledby="folder-sheet-title">
 			<header class="sheet-heading">
 				<h1 id="folder-sheet-title" tabindex="-1"></h1>

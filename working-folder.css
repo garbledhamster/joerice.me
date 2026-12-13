@@ -763,6 +763,7 @@ p {
 .service-note .face[data-layer="1"] {
 	cursor: auto;
 }
+.owl-player,
 .route-sheet {
 	width: min(780px, calc(100vw - 28px));
 	max-height: calc(100dvh - 28px);
@@ -793,6 +794,49 @@ p {
 	grid-column: 2;
 	text-align: center;
 	overflow-wrap: anywhere;
+}
+.owl-player {
+	width: min(52rem, max(19rem, 130dvh - 6rem));
+	max-width: calc(100vw - 1.5rem);
+	max-height: calc(100dvh - 1.5rem);
+	box-shadow: 0 12px 44px #111c1666;
+}
+.owl-player::backdrop {
+	background: #101b16ad;
+}
+.owl-player .sheet-heading {
+	padding: 0.375rem 0.75rem;
+	background: var(--yellow);
+}
+.owl-player .wordmark-icon {
+	font-size: 2.35rem;
+}
+.owl-player .sheet-heading h2 {
+	margin: 0;
+	text-wrap: balance;
+	text-align: center;
+	font:
+		clamp(1.125rem, 5.5vw, 2rem) / 1 "Bebas Neue",
+		sans-serif;
+}
+.owl-player video {
+	display: block;
+	width: 100%;
+	aspect-ratio: 716 / 416;
+	max-height: calc(100dvh - 7rem);
+	background: #171713;
+}
+@media (max-width: 600px) {
+	.owl-player video {
+		aspect-ratio: 716 / 500;
+	}
+}
+.owl-player p {
+	margin: 0;
+	padding: 1rem clamp(1rem, 3vw, 1.75rem) 1.125rem;
+	font-size: 0.875rem;
+	line-height: 1.5;
+	color: var(--muted);
 }
 .sheet-close {
 	display: inline-grid;

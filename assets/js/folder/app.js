@@ -27,7 +27,7 @@ import {
 	selectService,
 } from "../services/catalog.js";
 import { employers, guide } from "./contents.js";
-import { mountPortfolioTour } from "./kal-tour.js?v=kalvoice2";
+import { mountPortfolioTour } from "./kal-tour.js?v=owl-player";
 import { mountFolderMotion } from "./motion.js";
 import { createNote } from "./notes.js?v=services2";
 import { startingCatalog } from "./starting-catalog.js?v=services2";
@@ -35,7 +35,7 @@ import {
 	folderTemplate,
 	owlStoryCard,
 	setupTabs,
-} from "./template.js?v=owl-story";
+} from "./template.js?v=owl-player";
 
 const titles = {
 	hire: "Hire me",
@@ -65,6 +65,32 @@ const legacyAddresses = {
 
 function element(tag, attributes, text) {
 	return createElement(tag, attributes, text === undefined ? [] : [text]);
+}
+
+function setupOwlPlayer(root) {
+	const player = root.querySelector("#owl-player");
+	const film = player.querySelector("video");
+	for (const link of root.querySelectorAll('[aria-controls="owl-player"]')) {
+		link.addEventListener("click", (event) => {
+			if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+				return;
+			event.preventDefault();
+			player.showModal();
+			player.scrollTop = 0;
+			// Start during the user gesture. Native controls remain available if blocked.
+			film.play().catch(() => {});
+		});
+	}
+	player
+		.querySelector(".sheet-close")
+		.addEventListener("click", () => player.close());
+	player.addEventListener("click", (event) => {
+		if (event.target === player) player.close();
+	});
+	player.addEventListener("close", () => {
+		film.pause();
+		film.currentTime = 0;
+	});
 }
 
 export function mountWorkingFolder(root) {
@@ -203,6 +229,7 @@ export function mountWorkingFolder(root) {
 	}
 
 	const panels = renderCatalog();
+	setupOwlPlayer(root);
 	const tabs = setupTabs(root);
 
 	function inquire(control, note) {

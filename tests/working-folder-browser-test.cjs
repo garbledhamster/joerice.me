@@ -12,6 +12,9 @@ const mime = {
 	".js": "text/javascript",
 	".json": "application/json",
 	".yaml": "text/plain",
+	".mp4": "video/mp4",
+	".vtt": "text/vtt",
+	".png": "image/png",
 	".svg": "image/svg+xml",
 	".jpg": "image/jpeg",
 };
@@ -952,6 +955,8 @@ async function exerciseAboutCards(page, mobile) {
 	const home = masthead.getByRole("link", { name: "Joe Rice home" });
 	assert.equal(await home.getAttribute("href"), "#about");
 	const name = "The story behind my owl";
+	const player = page.getByRole("dialog", { name, exact: true });
+	const url = page.url();
 	for (const container of [masthead, about]) {
 		const link = container.getByRole("link", { name, exact: true });
 		assert.equal(await link.count(), 1);
@@ -959,6 +964,28 @@ async function exerciseAboutCards(page, mobile) {
 		const owl = link.locator("img");
 		assert(await owl.isVisible());
 		assert.equal(await owl.getAttribute("src"), "/favicon.svg?v=owl05");
+		assert.equal(await link.getAttribute("aria-haspopup"), "dialog");
+		if (mobile) await link.tap();
+		else await link.press("Enter");
+		await player.waitFor();
+		assert.equal(page.url(), url);
+		await page.waitForFunction(() => {
+			const film = document.querySelector("dialog[open] video");
+			return film && !film.muted && !film.paused && film.currentTime > 0;
+		});
+		const film = player.locator("video");
+		assert.equal(
+			await film.evaluate((v) => new URL(v.currentSrc).pathname),
+			mobile ? "/owl/owl-phone.mp4" : "/owl/owl.mp4",
+		);
+		if (mobile) await player.getByRole("button", { name: "Close video" }).tap();
+		else await page.keyboard.press("Escape");
+		await player.waitFor({ state: "hidden" });
+		await page.waitForFunction(
+			() => document.querySelector("dialog video").paused,
+		);
+		if (!mobile)
+			assert(await link.evaluate((el) => el === document.activeElement));
 	}
 	const mission = about.getByRole("region", { name: "My mission" });
 	assert.match(await mission.innerText(), /my children/);
