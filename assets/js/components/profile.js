@@ -68,7 +68,7 @@ export function getSocialLinksTemplate({ labels } = {}) {
 export function getProfileTemplate() {
 	return `
     <section class="hero max singlePageSection" id="about" data-section="about">
-      <img class="pic" src="assets/images/pictures/profile.jpg" alt="Joe Rice"/>
+      <img class="pic" src="assets/images/pictures/joe-v4-neutral.webp" alt="Joe Rice"/>
       <h1 class="profileTitle">Tell me what you're trying to accomplish.</h1>
       <p class="profileDesc" id="profileDesc">${professionalIntroduction}</p>
       <details class="profileMore">

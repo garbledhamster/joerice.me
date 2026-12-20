@@ -96,7 +96,7 @@ function setupOwlPlayer(root) {
 export function mountWorkingFolder(root) {
 	const personal = `
 		<div id="personal-photos">
-			<img class="personal-portrait" src="assets/images/pictures/profile.jpg" width="140" height="140" alt="Portrait of Joe Rice">
+			<img class="personal-portrait" src="assets/images/pictures/joe-v4-smile.webp" width="140" height="140" alt="Portrait of Joe Rice">
 			${getGalleryTemplate()}
 		</div>
 		${getQuotesTemplate({ readOnly: true })}
